@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/"
+title = "Vehicle Bill Invoice"
+description = "A focused invoice builder for monthly vehicle hiring bills. Users can edit the bill-to recipient, enter vehicle and fuel details, save invoices locally, and download a print-ready PDF."
+version = "1.0.0"
+id = "artifacts/vehicle-bill-invoice"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 26129
+
+[services.development]
+run = "pnpm --filter @workspace/vehicle-bill-invoice run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/vehicle-bill-invoice", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/vehicle-bill-invoice/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "26129"
+BASE_PATH = "/"
