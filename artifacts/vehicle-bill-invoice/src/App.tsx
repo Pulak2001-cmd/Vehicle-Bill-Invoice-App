@@ -20,6 +20,8 @@ type Invoice = {
   vehicleOwner: string;
   month: string;
   hiringCharge: string;
+  daysInMonth: string;
+  overTimeHours: string;
   totalKm: string;
   fuelConsumption: string;
   fuelRate: string;
@@ -41,6 +43,8 @@ const blankInvoice: Invoice = {
   vehicleOwner: 'SURAJIT GUHA',
   month: 'JULY 2026',
   hiringCharge: '',
+  daysInMonth: '31',
+  overTimeHours: '',
   totalKm: '',
   fuelConsumption: '10',
   fuelRate: '',
@@ -113,7 +117,8 @@ function Home() {
   const [savedInvoices, setSavedInvoices] = useState<SavedInvoice[]>(() => {
     try {
       const stored = window.localStorage.getItem('vehicle-bill-invoices');
-      return stored ? JSON.parse(stored) as SavedInvoice[] : [];
+      const parsed = stored ? JSON.parse(stored) as SavedInvoice[] : [];
+      return parsed.map((saved) => ({ ...blankInvoice, ...saved }));
     } catch {
       return [];
     }
@@ -126,8 +131,9 @@ function Home() {
     const fuelConsumed = consumption > 0 ? kilometers / consumption : 0;
     const fuelPrice = fuelConsumed * numberValue(invoice.fuelRate);
     const oilAmount = numberValue(invoice.engineOilConsumed) * numberValue(invoice.engineOilRate);
-    const net = numberValue(invoice.hiringCharge) + fuelPrice + oilAmount;
-    return { fuelConsumed, fuelPrice, oilAmount, net };
+    const hiringAmount = numberValue(invoice.hiringCharge) * numberValue(invoice.daysInMonth);
+    const net = hiringAmount + fuelPrice + oilAmount;
+    return { fuelConsumed, fuelPrice, oilAmount, hiringAmount, net };
   }, [invoice]);
 
   useEffect(() => {
@@ -137,7 +143,17 @@ function Home() {
   }, [feedback]);
 
   const updateInvoice = (name: keyof Invoice, value: string) => {
-    setInvoice((current) => ({ ...current, [name]: value }));
+    setInvoice((current) => {
+      if (name === 'totalKm') {
+        const totalRun = numberValue(value);
+        return {
+          ...current,
+          totalKm: value,
+          engineOilConsumed: value === '' ? '' : (totalRun / 500).toFixed(2),
+        };
+      }
+      return { ...current, [name]: value };
+    });
   };
 
   const startNew = () => {
@@ -160,7 +176,7 @@ function Home() {
 
   const openInvoice = (saved: SavedInvoice) => {
     const { id: _id, savedAt: _savedAt, ...rest } = saved;
-    setInvoice(rest);
+    setInvoice({ ...blankInvoice, ...rest });
     setFeedback(`Opened ${saved.month || 'saved bill'}`);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -253,15 +269,18 @@ function Home() {
               <div className="section-heading"><span className="section-index">04</span><h2>Charges & usage</h2><span className="section-rule" /></div>
               <div className="field-grid">
                 <Field label="Hiring charge (Rs)" name="hiringCharge" value={invoice.hiringCharge} onChange={updateInvoice} type="number" placeholder="0.00" />
+                <Field label="Days in the month" name="daysInMonth" value={invoice.daysInMonth} onChange={updateInvoice} type="number" placeholder="31" />
+                <Field label="Over time hours" name="overTimeHours" value={invoice.overTimeHours} onChange={updateInvoice} type="number" placeholder="0" />
                 <Field label="Total run (km)" name="totalKm" value={invoice.totalKm} onChange={updateInvoice} type="number" placeholder="0" />
                 <Field label="Fuel consumption" name="fuelConsumption" value={invoice.fuelConsumption} onChange={updateInvoice} type="number" helper="Kilometers per litre" />
                 <Field label="Fuel rate (Rs / litre)" name="fuelRate" value={invoice.fuelRate} onChange={updateInvoice} type="number" placeholder="0.00" />
-                <Field label="Engine oil consumed (litres)" name="engineOilConsumed" value={invoice.engineOilConsumed} onChange={updateInvoice} type="number" placeholder="0.00" />
+                <Field label="Engine oil consumed (litres)" name="engineOilConsumed" value={invoice.engineOilConsumed} onChange={updateInvoice} type="number" placeholder="0.00" helper="Auto-calculated as total run ÷ 500; you can modify it" />
                 <Field label="Engine oil rate (Rs / litre)" name="engineOilRate" value={invoice.engineOilRate} onChange={updateInvoice} type="number" placeholder="0.00" />
               </div>
               <div className="calculation-strip" aria-label="Live calculations">
                 <div className="calc-cell"><span className="calc-label">Fuel consumed</span><span className="calc-value" data-testid="value-fuel-consumed">{calculations.fuelConsumed.toFixed(2)} L</span></div>
                 <div className="calc-cell"><span className="calc-label">Fuel price</span><span className="calc-value" data-testid="value-fuel-price">{money(calculations.fuelPrice)}</span></div>
+                <div className="calc-cell"><span className="calc-label">Hiring total</span><span className="calc-value" data-testid="value-hiring-total">{money(calculations.hiringAmount)}</span></div>
                 <div className="calc-cell"><span className="calc-label">Net claimed</span><span className="calc-value" data-testid="value-net-amount">{money(calculations.net)}</span></div>
               </div>
               <div className="form-actions">
@@ -288,6 +307,8 @@ function Home() {
                   <div className="paper-line"><span>*VEHICLE NO:</span><span data-testid="text-vehicle-no">{invoice.vehicleNo || '—'}</span></div>
                   <div className="paper-line"><span>*NAME OF THE VEHICLE OWNER:</span><span data-testid="text-vehicle-owner">{invoice.vehicleOwner || '—'}</span></div>
                   <div className="paper-line"><span>*HIRING CHARGE RS:</span><span data-testid="text-hiring-charge">{invoice.hiringCharge ? money(numberValue(invoice.hiringCharge)) : '—'}</span></div>
+                  <div className="paper-line"><span>*DAYS IN THE MONTH:</span><span data-testid="text-days-in-month">{invoice.daysInMonth || '—'}</span></div>
+                  <div className="paper-line"><span>*OVER TIME HOURS:</span><span data-testid="text-over-time-hours">{invoice.overTimeHours || '—'}</span></div>
                   <div className="paper-line"><span>*TOTAL RUN DURING THE MONTH:</span><span data-testid="text-total-km">{invoice.totalKm ? `${numberValue(invoice.totalKm).toLocaleString('en-IN')} KM` : '—'}</span></div>
                   <div className="paper-line"><span>*TOTAL FUEL CONSUMED@{invoice.fuelConsumption || '10'}KMS/LTR:</span><span data-testid="text-fuel-consumed">{calculations.fuelConsumed ? `${calculations.fuelConsumed.toFixed(2)} LTR` : '—'}</span></div>
                   <div className="paper-line"><span>*FUEL CONSUMED:</span><span>{calculations.fuelConsumed ? `${calculations.fuelConsumed.toFixed(2)} LTR` : '—'}</span></div>
