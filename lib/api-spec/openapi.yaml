@@ -10,6 +10,8 @@ servers:
 tags:
   - name: health
     description: Health operations
+  - name: invoices
+    description: Vehicle bill invoice operations
 paths:
   /healthz:
     get:
@@ -24,6 +26,72 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+  /invoices:
+    get:
+      operationId: listInvoices
+      tags: [invoices]
+      summary: List saved invoices
+      responses:
+        "200":
+          description: Saved invoices
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Invoice"
+    post:
+      operationId: createInvoice
+      tags: [invoices]
+      summary: Save an invoice
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InvoiceInput"
+      responses:
+        "201":
+          description: Invoice saved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Invoice"
+  /invoices/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+    patch:
+      operationId: updateInvoice
+      tags: [invoices]
+      summary: Update a saved invoice
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InvoiceInput"
+      responses:
+        "200":
+          description: Invoice updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Invoice"
+        "404":
+          description: Invoice not found
+    delete:
+      operationId: deleteInvoice
+      tags: [invoices]
+      summary: Delete a saved invoice
+      responses:
+        "204":
+          description: Invoice deleted
+        "404":
+          description: Invoice not found
 components:
   schemas:
     HealthStatus:
@@ -33,4 +101,79 @@ components:
           type: string
       required:
         - status
+    Invoice:
+      allOf:
+        - $ref: "#/components/schemas/InvoiceInput"
+        - type: object
+          properties:
+            id:
+              type: integer
+            createdAt:
+              type: string
+              format: date-time
+            updatedAt:
+              type: string
+              format: date-time
+          required: [id, createdAt, updatedAt]
+    InvoiceInput:
+      type: object
+      properties:
+        ownerName:
+          type: string
+        ownerAddress:
+          type: string
+        pan:
+          type: string
+        mobile:
+          type: string
+        reference:
+          type: string
+        date:
+          type: string
+        recipient:
+          type: string
+        vehicleNo:
+          type: string
+        vehicleOwner:
+          type: string
+        month:
+          type: string
+        hiringCharge:
+          type: string
+        daysInMonth:
+          type: string
+        overTimeHours:
+          type: string
+        overTimeRate:
+          type: string
+        totalKm:
+          type: string
+        fuelConsumption:
+          type: string
+        fuelRate:
+          type: string
+        engineOilConsumed:
+          type: string
+        engineOilRate:
+          type: string
+      required:
+        - ownerName
+        - ownerAddress
+        - pan
+        - mobile
+        - reference
+        - date
+        - recipient
+        - vehicleNo
+        - vehicleOwner
+        - month
+        - hiringCharge
+        - daysInMonth
+        - overTimeHours
+        - overTimeRate
+        - totalKm
+        - fuelConsumption
+        - fuelRate
+        - engineOilConsumed
+        - engineOilRate
 
