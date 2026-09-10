@@ -34,7 +34,13 @@ export default function Home() {
   const [invoice, setInvoice] = useState<Partial<InvoiceInput> & { id?: number }>(() => {
     try {
       const draft = sessionStorage.getItem("current-draft-invoice");
-      if (draft) return JSON.parse(draft);
+      if (draft) {
+        const parsed = JSON.parse(draft);
+        if (!parsed.id && parsed.pan === "9593320387") {
+          parsed.pan = blankInvoice.pan;
+        }
+        return parsed;
+      }
     } catch {}
     return { ...blankInvoice };
   });
