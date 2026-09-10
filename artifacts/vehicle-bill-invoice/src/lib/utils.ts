@@ -43,7 +43,7 @@ export function calculateInvoice(invoice: Partial<InvoiceInput>) {
 export const blankInvoice: InvoiceInput = {
   ownerName: 'SURAJIT GUHA',
   ownerAddress: 'C-3 Chhay Navi, Saltlake, sec-iv kol-700105 West Bengal',
-  pan: '9593320387',
+  pan: 'AKLPG8900C',
   mobile: '8777784402',
   reference: '',
   date: '',
