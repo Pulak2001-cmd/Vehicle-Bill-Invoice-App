@@ -22,6 +22,7 @@ type Invoice = {
   hiringCharge: string;
   daysInMonth: string;
   overTimeHours: string;
+  overTimeRate: string;
   totalKm: string;
   fuelConsumption: string;
   fuelRate: string;
@@ -45,6 +46,7 @@ const blankInvoice: Invoice = {
   hiringCharge: '',
   daysInMonth: '31',
   overTimeHours: '',
+  overTimeRate: '20',
   totalKm: '',
   fuelConsumption: '10',
   fuelRate: '',
@@ -132,8 +134,9 @@ function Home() {
     const fuelPrice = fuelConsumed * numberValue(invoice.fuelRate);
     const oilAmount = numberValue(invoice.engineOilConsumed) * numberValue(invoice.engineOilRate);
     const hiringAmount = numberValue(invoice.hiringCharge) * numberValue(invoice.daysInMonth);
-    const net = hiringAmount + fuelPrice + oilAmount;
-    return { fuelConsumed, fuelPrice, oilAmount, hiringAmount, net };
+    const overTimeAmount = numberValue(invoice.overTimeHours) * numberValue(invoice.overTimeRate);
+    const net = hiringAmount + fuelPrice + oilAmount + overTimeAmount;
+    return { fuelConsumed, fuelPrice, oilAmount, hiringAmount, overTimeAmount, net };
   }, [invoice]);
 
   useEffect(() => {
@@ -271,6 +274,7 @@ function Home() {
                 <Field label="Hiring charge (Rs)" name="hiringCharge" value={invoice.hiringCharge} onChange={updateInvoice} type="number" placeholder="0.00" />
                 <Field label="Days in the month" name="daysInMonth" value={invoice.daysInMonth} onChange={updateInvoice} type="number" placeholder="31" />
                 <Field label="Over time hours" name="overTimeHours" value={invoice.overTimeHours} onChange={updateInvoice} type="number" placeholder="0" />
+                <Field label="Over time rate (Rs / hour)" name="overTimeRate" value={invoice.overTimeRate} onChange={updateInvoice} type="number" placeholder="20.00" />
                 <Field label="Total run (km)" name="totalKm" value={invoice.totalKm} onChange={updateInvoice} type="number" placeholder="0" />
                 <Field label="Fuel consumption" name="fuelConsumption" value={invoice.fuelConsumption} onChange={updateInvoice} type="number" helper="Kilometers per litre" />
                 <Field label="Fuel rate (Rs / litre)" name="fuelRate" value={invoice.fuelRate} onChange={updateInvoice} type="number" placeholder="0.00" />
@@ -281,6 +285,7 @@ function Home() {
                 <div className="calc-cell"><span className="calc-label">Fuel consumed</span><span className="calc-value" data-testid="value-fuel-consumed">{calculations.fuelConsumed.toFixed(2)} L</span></div>
                 <div className="calc-cell"><span className="calc-label">Fuel price</span><span className="calc-value" data-testid="value-fuel-price">{money(calculations.fuelPrice)}</span></div>
                 <div className="calc-cell"><span className="calc-label">Hiring total</span><span className="calc-value" data-testid="value-hiring-total">{money(calculations.hiringAmount)}</span></div>
+                <div className="calc-cell"><span className="calc-label">Overtime total</span><span className="calc-value" data-testid="value-overtime-total">{money(calculations.overTimeAmount)}</span></div>
                 <div className="calc-cell"><span className="calc-label">Net claimed</span><span className="calc-value" data-testid="value-net-amount">{money(calculations.net)}</span></div>
               </div>
               <div className="form-actions">
@@ -309,6 +314,8 @@ function Home() {
                   <div className="paper-line"><span>*HIRING CHARGE RS:</span><span data-testid="text-hiring-charge">{invoice.hiringCharge ? money(numberValue(invoice.hiringCharge)) : '—'}</span></div>
                   <div className="paper-line"><span>*DAYS IN THE MONTH:</span><span data-testid="text-days-in-month">{invoice.daysInMonth || '—'}</span></div>
                   <div className="paper-line"><span>*OVER TIME HOURS:</span><span data-testid="text-over-time-hours">{invoice.overTimeHours || '—'}</span></div>
+                  <div className="paper-line"><span>*OVER TIME RATE:</span><span data-testid="text-over-time-rate">{invoice.overTimeRate ? money(numberValue(invoice.overTimeRate)) : '—'}</span></div>
+                  <div className="paper-line"><span>*TOTAL OVER TIME AMOUNT:</span><span data-testid="text-over-time-amount">{calculations.overTimeAmount ? money(calculations.overTimeAmount) : '—'}</span></div>
                   <div className="paper-line"><span>*TOTAL RUN DURING THE MONTH:</span><span data-testid="text-total-km">{invoice.totalKm ? `${numberValue(invoice.totalKm).toLocaleString('en-IN')} KM` : '—'}</span></div>
                   <div className="paper-line"><span>*TOTAL FUEL CONSUMED@{invoice.fuelConsumption || '10'}KMS/LTR:</span><span data-testid="text-fuel-consumed">{calculations.fuelConsumed ? `${calculations.fuelConsumed.toFixed(2)} LTR` : '—'}</span></div>
                   <div className="paper-line"><span>*FUEL CONSUMED:</span><span>{calculations.fuelConsumed ? `${calculations.fuelConsumed.toFixed(2)} LTR` : '—'}</span></div>
