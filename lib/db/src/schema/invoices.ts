@@ -23,6 +23,10 @@ export const invoicesTable = pgTable("vehicle_invoices", {
   fuelRate: text("fuel_rate").notNull(),
   engineOilConsumed: text("engine_oil_consumed").notNull(),
   engineOilRate: text("engine_oil_rate").notNull(),
+  accountHolderName: text("account_holder_name").notNull().default(""),
+  accountNumber: text("account_number").notNull().default(""),
+  ifsc: text("ifsc").notNull().default(""),
+  bankName: text("bank_name").notNull().default(""),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow().$onUpdate(() => new Date()),
 });

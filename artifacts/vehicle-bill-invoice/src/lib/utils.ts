@@ -60,4 +60,8 @@ export const blankInvoice: InvoiceInput = {
   fuelRate: '',
   engineOilConsumed: '',
   engineOilRate: '',
+  accountHolderName: '',
+  accountNumber: '',
+  ifsc: '',
+  bankName: '',
 };

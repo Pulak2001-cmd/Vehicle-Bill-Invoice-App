@@ -1,6 +1,6 @@
 import { useEffect, useState, useRef } from "react";
 import { useLocation } from "wouter";
-import { Check, FilePlus2, Download, Printer } from "lucide-react";
+import { Check, FilePlus2, Download, Printer, Info } from "lucide-react";
 import { 
   InvoiceInput, 
   useCreateInvoice, 
@@ -13,14 +13,6 @@ import { blankInvoice, calculateInvoice, money } from "@/lib/utils";
 import { Field } from "@/components/Field";
 import { InvoicePreview } from "@/components/InvoicePreview";
 import { PdfGenerator, PdfGeneratorHandle } from "@/components/PdfGenerator";
-
-// We'll use a global variable or location state to pass "editing" invoices
-// For simplicity, we can listen to history state if we were using a router that supports it,
-// but wouter doesn't have built-in state. We can use sessionStorage temporarily to pass the bill being edited.
-// Or we can just use the query string: ?id=xyz
-// But since the assignment says "edit a current invoice", maybe we just keep it in localStorage as a draft,
-// or we load it from API if an ID is passed.
-// Let's implement local draft state so they don't lose work on refresh.
 
 export default function Home() {
   const [location, setLocation] = useLocation();
@@ -51,18 +43,14 @@ export default function Home() {
     sessionStorage.setItem("current-draft-invoice", JSON.stringify(invoice));
   }, [invoice]);
 
-  // Load from API if there is an id in query params (we can parse location if needed)
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const id = params.get("edit");
     if (id) {
-      // In a real app we'd fetch it. For now, we assume the user navigated from /saved
-      // and we stored the edit target in sessionStorage
       const editing = sessionStorage.getItem("editing-invoice");
       if (editing) {
         setInvoice(JSON.parse(editing));
         sessionStorage.removeItem("editing-invoice");
-        // Remove query param to clean up URL
         window.history.replaceState({}, "", "/");
       }
     }
@@ -110,8 +98,9 @@ export default function Home() {
         {
           onSuccess: (saved) => {
             setInvoice({ ...invoice, id: saved.id });
-            setFeedback("Bill saved to cloud");
             queryClient.invalidateQueries({ queryKey: getListInvoicesQueryKey() });
+            sessionStorage.removeItem("current-draft-invoice");
+            setLocation("/saved");
           },
         }
       );
@@ -119,6 +108,7 @@ export default function Home() {
   };
 
   const handleDownload = () => {
+    if (!invoice.id) return;
     pdfRef.current?.download(invoice);
   };
 
@@ -138,22 +128,22 @@ export default function Home() {
           className="flex items-center gap-2 text-sm font-bold text-emerald-700 bg-emerald-100/50 px-3 py-1.5 rounded-full border border-emerald-200 shadow-sm" 
           data-testid="status-indicator"
         >
-          <div className="w-2 h-2 rounded-full bg-emerald-500 shadow-[0_0_0_2px_rgba(16,185,129,0.2)]" /> 
+          <div className={`w-2 h-2 rounded-full shadow-[0_0_0_2px_rgba(16,185,129,0.2)] ${invoice.id ? "bg-emerald-500" : "bg-amber-400"}`} /> 
           {invoice.id ? "Saved in cloud" : "Draft (Unsaved)"}
         </div>
       </div>
 
       <div className="mb-10 print:hidden">
-        <p className="text-sm font-bold text-blue-600 tracking-wider uppercase mb-2">A credible bill, in minutes</p>
+        <p className="text-sm font-bold text-primary tracking-wider uppercase mb-2">A credible bill, in minutes</p>
         <h1 className="text-4xl sm:text-5xl font-bold font-serif text-slate-900 tracking-tight leading-tight mb-4">
-          Make the month <br/> <span className="text-blue-700">official.</span>
+          Make the month <br/> <span className="text-primary">official.</span>
         </h1>
         <p className="text-slate-600 text-lg max-w-xl">
           Turn hiring, distance, and fuel figures into a clean, formatted paper bill that is ready to hand over.
         </p>
       </div>
 
-      <div className="flex flex-col lg:flex-row gap-8 items-start">
+      <div className="flex flex-col xl:flex-row gap-8 items-start">
         {/* Editor Form */}
         <section className="flex-1 w-full bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden print:hidden" id="bill-form">
           <div className="p-6 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
@@ -162,7 +152,7 @@ export default function Home() {
               <p className="text-sm text-slate-500 mt-1">Edit the details below. The paper updates instantly.</p>
             </div>
             <button 
-              className="p-2 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-md transition-colors border border-slate-200 bg-white shadow-sm" 
+              className="p-2 text-slate-400 hover:text-primary hover:bg-blue-50 rounded-md transition-colors border border-slate-200 bg-white shadow-sm" 
               data-testid="button-new-invoice" 
               onClick={startNew} 
               aria-label="Start new invoice"
@@ -176,7 +166,7 @@ export default function Home() {
             {/* Section 1 */}
             <div>
               <div className="flex items-center gap-3 mb-5">
-                <span className="w-6 h-6 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center text-xs font-bold">1</span>
+                <span className="w-6 h-6 rounded-full bg-primary/10 text-primary flex items-center justify-center text-xs font-bold">1</span>
                 <h3 className="text-base font-semibold text-slate-900">Owner header</h3>
                 <div className="flex-1 h-px bg-slate-100" />
               </div>
@@ -193,7 +183,7 @@ export default function Home() {
             {/* Section 2 */}
             <div>
               <div className="flex items-center gap-3 mb-5">
-                <span className="w-6 h-6 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center text-xs font-bold">2</span>
+                <span className="w-6 h-6 rounded-full bg-primary/10 text-primary flex items-center justify-center text-xs font-bold">2</span>
                 <h3 className="text-base font-semibold text-slate-900">Recipient</h3>
                 <div className="flex-1 h-px bg-slate-100" />
               </div>
@@ -205,7 +195,7 @@ export default function Home() {
             {/* Section 3 */}
             <div>
               <div className="flex items-center gap-3 mb-5">
-                <span className="w-6 h-6 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center text-xs font-bold">3</span>
+                <span className="w-6 h-6 rounded-full bg-primary/10 text-primary flex items-center justify-center text-xs font-bold">3</span>
                 <h3 className="text-base font-semibold text-slate-900">Vehicle & period</h3>
                 <div className="flex-1 h-px bg-slate-100" />
               </div>
@@ -219,7 +209,7 @@ export default function Home() {
             {/* Section 4 */}
             <div>
               <div className="flex items-center gap-3 mb-5">
-                <span className="w-6 h-6 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center text-xs font-bold">4</span>
+                <span className="w-6 h-6 rounded-full bg-primary/10 text-primary flex items-center justify-center text-xs font-bold">4</span>
                 <h3 className="text-base font-semibold text-slate-900">Charges & usage</h3>
                 <div className="flex-1 h-px bg-slate-100" />
               </div>
@@ -235,6 +225,21 @@ export default function Home() {
                 <Field label="Engine oil rate (Rs / L)" name="engineOilRate" value={invoice.engineOilRate || ''} onChange={updateField} type="number" placeholder="0.00" />
               </div>
             </div>
+            
+            {/* Section 5: Bank Details */}
+            <div>
+              <div className="flex items-center gap-3 mb-5">
+                <span className="w-6 h-6 rounded-full bg-primary/10 text-primary flex items-center justify-center text-xs font-bold">5</span>
+                <h3 className="text-base font-semibold text-slate-900">Bank A/C Details</h3>
+                <div className="flex-1 h-px bg-slate-100" />
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-5 gap-y-6">
+                <Field label="A/C Holder Name" name="accountHolderName" value={invoice.accountHolderName || ''} onChange={updateField} />
+                <Field label="A/C No." name="accountNumber" value={invoice.accountNumber || ''} onChange={updateField} />
+                <Field label="IFSC Code" name="ifsc" value={invoice.ifsc || ''} onChange={updateField} />
+                <Field label="Bank Name" name="bankName" value={invoice.bankName || ''} onChange={updateField} />
+              </div>
+            </div>
 
             {/* Calculation Strip */}
             <div className="bg-slate-900 rounded-lg overflow-hidden flex flex-wrap shadow-inner" aria-label="Live calculations">
@@ -244,7 +249,7 @@ export default function Home() {
               </div>
               <div className="flex-1 min-w-[120px] p-4 sm:p-5 border-r border-slate-800">
                 <span className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5">Fuel Price</span>
-                <span className="block text-lg font-mono text-blue-400" data-testid="value-fuel-price">{money(calculations.fuelPrice)}</span>
+                <span className="block text-lg font-mono text-emerald-400" data-testid="value-fuel-price">{money(calculations.fuelPrice)}</span>
               </div>
               <div className="flex-1 min-w-[120px] p-4 sm:p-5 border-r border-slate-800">
                 <span className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5">Hiring Base</span>
@@ -252,38 +257,53 @@ export default function Home() {
               </div>
               <div className="flex-1 min-w-[120px] p-4 sm:p-5 border-r border-slate-800">
                 <span className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5">Overtime</span>
-                <span className="block text-lg font-mono text-purple-400" data-testid="value-overtime-total">{money(calculations.overTimeAmount)}</span>
+                <span className="block text-lg font-mono text-emerald-400" data-testid="value-overtime-total">{money(calculations.overTimeAmount)}</span>
               </div>
-              <div className="flex-1 min-w-[120px] p-4 sm:p-5 bg-blue-600">
-                <span className="block text-[10px] font-bold text-blue-200 uppercase tracking-widest mb-1.5">Net Claimed</span>
+              <div className="flex-1 min-w-[120px] p-4 sm:p-5 bg-primary">
+                <span className="block text-[10px] font-bold text-primary-foreground/70 uppercase tracking-widest mb-1.5">Net Claimed</span>
                 <span className="block text-lg font-mono font-bold text-white shadow-sm" data-testid="value-net-amount">{money(calculations.net)}</span>
               </div>
             </div>
 
             {/* Actions */}
-            <div className="flex flex-col sm:flex-row gap-3 pt-8 border-t border-slate-100">
-              <button 
-                className="flex-1 flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-5 py-3 rounded-lg font-semibold transition-all shadow-sm hover:shadow active:scale-[0.98] disabled:opacity-70" 
-                data-testid="button-save-invoice" 
-                onClick={handleSave}
-                disabled={createInvoice.isPending || updateInvoiceMutation.isPending}
-              >
-                <Check size={18} /> {invoice.id ? "Update bill" : "Save this bill"}
-              </button>
-              <button 
-                className="flex items-center justify-center gap-2 bg-slate-900 hover:bg-slate-800 text-white px-5 py-3 rounded-lg font-semibold transition-all shadow-sm hover:shadow active:scale-[0.98]" 
-                data-testid="button-download-pdf" 
-                onClick={handleDownload}
-              >
-                <Download size={18} /> Download PDF
-              </button>
-              <button 
-                className="flex items-center justify-center gap-2 bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 px-5 py-3 rounded-lg font-semibold transition-all shadow-sm hover:shadow-sm active:scale-[0.98]" 
-                data-testid="button-print-invoice" 
-                onClick={() => window.print()}
-              >
-                <Printer size={18} /> Print
-              </button>
+            <div className="pt-8 border-t border-slate-100">
+              <div className="flex flex-col sm:flex-row gap-3">
+                <button 
+                  className="flex-1 flex items-center justify-center gap-2 bg-primary hover:bg-primary/90 text-white px-5 py-3 rounded-lg font-semibold transition-all shadow-sm hover:shadow active:scale-[0.98] disabled:opacity-70" 
+                  data-testid="button-save-invoice" 
+                  onClick={handleSave}
+                  disabled={createInvoice.isPending || updateInvoiceMutation.isPending}
+                >
+                  <Check size={18} /> {invoice.id ? "Update bill" : "Save this bill"}
+                </button>
+                <button 
+                  className="flex items-center justify-center gap-2 bg-slate-900 hover:bg-slate-800 text-white px-5 py-3 rounded-lg font-semibold transition-all shadow-sm hover:shadow active:scale-[0.98] disabled:opacity-50 disabled:bg-slate-200 disabled:text-slate-400 disabled:cursor-not-allowed" 
+                  data-testid="button-download-pdf" 
+                  onClick={handleDownload}
+                  disabled={!invoice.id}
+                  title={!invoice.id ? "Please save this bill first to download" : undefined}
+                >
+                  <Download size={18} /> Download PDF
+                </button>
+                <button 
+                  className="flex items-center justify-center gap-2 bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 px-5 py-3 rounded-lg font-semibold transition-all shadow-sm hover:shadow-sm active:scale-[0.98] disabled:opacity-50 disabled:bg-slate-50 disabled:text-slate-400 disabled:cursor-not-allowed" 
+                  data-testid="button-print-invoice" 
+                  onClick={() => invoice.id && window.print()}
+                  disabled={!invoice.id}
+                  title={!invoice.id ? "Please save this bill first to print" : undefined}
+                >
+                  <Printer size={18} /> Print
+                </button>
+              </div>
+              
+              {!invoice.id && (
+                <div className="mt-4 p-4 bg-amber-50/80 border border-amber-200/60 rounded-lg flex gap-3 items-start animate-in fade-in">
+                  <Info size={20} className="mt-0.5 shrink-0 text-amber-600" />
+                  <p className="text-sm text-amber-800 leading-relaxed">
+                    <strong className="font-semibold">Saving required:</strong> You must save this bill to the cloud before you can download it as a PDF or print it. This ensures all official records are securely backed up.
+                  </p>
+                </div>
+              )}
             </div>
             
             <div className="h-6 flex items-center" aria-live="polite" data-testid="status-feedback">
@@ -297,9 +317,9 @@ export default function Home() {
         </section>
 
         {/* Paper Preview */}
-        <section className="w-full lg:w-[480px] xl:w-[540px] shrink-0 sticky top-24 print:w-full print:static" aria-label="Paper preview">
+        <section className="w-full xl:w-[580px] shrink-0 sticky top-24 print:w-full print:static" aria-label="Paper preview">
           <div className="flex justify-between items-center mb-4 print:hidden px-1">
-            <h2 className="text-lg font-serif font-semibold text-slate-900">Paper preview</h2>
+            <h2 className="text-lg font-serif font-semibold text-slate-900">Live preview</h2>
             <span className="text-xs font-mono font-bold text-slate-500 uppercase tracking-wider bg-slate-200/60 px-2 py-1 rounded">A4 Ready</span>
           </div>
           

@@ -137,7 +137,7 @@ export async function generatePDF(
     pdf.setTextColor(...ink);
     pdf.setFont('helvetica', 'normal');
     pdf.setFontSize(7.6);
-    pdf.text(String(index + 1), margin + slWidth / 2, y + 4.8, { align: 'center' });
+    pdf.text(String(index + 1).padStart(2, '0'), margin + slWidth / 2, y + 4.8, { align: 'center' });
     pdf.setFont('helvetica', 'bold');
     pdf.text(label.toUpperCase(), margin + slWidth + 3, y + 4.8);
     pdf.text(value, pageWidth - margin - 3, y + 4.8, { align: 'right' });
@@ -154,21 +154,69 @@ export async function generatePDF(
   pdf.setFontSize(12);
   pdf.text(formatMoney(calculations.net), pageWidth - margin - 4, y + 9, { align: 'right' });
 
-  const footerY = 267;
+  const footerY = 270;
+  
+  // Payment Request Note
   pdf.setTextColor(...ink);
-  pdf.setFont('times', 'normal');
-  pdf.setFontSize(9);
-  pdf.text('You are requested to make payment at the earliest.', margin, footerY - 12);
+  pdf.setFont('helvetica', 'bold');
+  pdf.setFontSize(7);
+  pdf.text('* YOU ARE REQUESTED TO MAKE PAYMENT SHORTLY.', margin, footerY - 30);
+  
+  // Bank Details Box on the left
+  const bankBoxWidth = 85;
+  const bankBoxY = footerY - 24;
+  const bankBoxHeight = 28;
+  
+  pdf.setDrawColor(185, 200, 215);
+  pdf.setFillColor(246, 248, 250);
+  pdf.roundedRect(margin, bankBoxY, bankBoxWidth, bankBoxHeight, 1.5, 1.5, 'FD');
+  
+  pdf.setTextColor(...navy);
+  pdf.setFont('helvetica', 'bold');
+  pdf.setFontSize(7);
+  pdf.text('BANK DETAILS FOR RTGS/NEFT', margin + 4, bankBoxY + 5);
+  pdf.setDrawColor(200, 215, 230);
+  pdf.line(margin + 4, bankBoxY + 7, margin + bankBoxWidth - 4, bankBoxY + 7);
+  
+  pdf.setTextColor(...ink);
+  
+  const bankStartY = bankBoxY + 11.5;
+  const labelX = margin + 4;
+  const valX = margin + 22;
+  const lh = 4.5;
+  
+  pdf.setFont('helvetica', 'normal');
+  pdf.text('A/C Name:', labelX, bankStartY);
+  pdf.setFont('helvetica', 'bold');
+  pdf.text(valueOrDash(invoice.accountHolderName), valX, bankStartY);
+  
+  pdf.setFont('helvetica', 'normal');
+  pdf.text('A/C Number:', labelX, bankStartY + lh);
+  pdf.setFont('helvetica', 'bold');
+  pdf.text(valueOrDash(invoice.accountNumber), valX, bankStartY + lh);
+  
+  pdf.setFont('helvetica', 'normal');
+  pdf.text('IFSC Code:', labelX, bankStartY + lh*2);
+  pdf.setFont('helvetica', 'bold');
+  pdf.text(valueOrDash(invoice.ifsc), valX, bankStartY + lh*2);
+  
+  pdf.setFont('helvetica', 'normal');
+  pdf.text('Bank Name:', labelX, bankStartY + lh*3);
+  pdf.setFont('helvetica', 'bold');
+  pdf.text(valueOrDash(invoice.bankName), valX, bankStartY + lh*3);
+
+  // Signature Block on the right
   pdf.setFont('helvetica', 'bold');
   pdf.setFontSize(8);
-  pdf.text('THANKING YOU', pageWidth - margin - 29, footerY - 12, { align: 'center' });
+  pdf.text('THANKING YOU', pageWidth - margin - 29, footerY - 18, { align: 'center' });
   pdf.setDrawColor(...navy);
-  pdf.line(pageWidth - margin - 58, footerY, pageWidth - margin, footerY);
+  pdf.line(pageWidth - margin - 58, footerY - 3, pageWidth - margin, footerY - 3);
   pdf.setTextColor(...navy);
-  pdf.text(valueOrDash(invoice.ownerName).toUpperCase(), pageWidth - margin - 29, footerY + 5, { align: 'center' });
+  pdf.text(valueOrDash(invoice.ownerName).toUpperCase(), pageWidth - margin - 29, footerY + 1, { align: 'center' });
   pdf.setFont('helvetica', 'normal');
   pdf.setFontSize(7);
-  pdf.text('SIGNATURE OF OWNER', pageWidth - margin - 29, footerY + 9, { align: 'center' });
+  pdf.setTextColor(...ink);
+  pdf.text('SIGNATURE OF OWNER', pageWidth - margin - 29, footerY + 5, { align: 'center' });
 
   pdf.save(`${filename}.pdf`);
 }

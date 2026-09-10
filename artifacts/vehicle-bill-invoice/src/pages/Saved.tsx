@@ -83,7 +83,7 @@ export default function Saved() {
         </div>
         <button 
           onClick={() => setLocation("/")}
-          className="inline-flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2.5 rounded-lg font-semibold transition-all shadow-sm"
+          className="inline-flex items-center justify-center gap-2 bg-primary hover:bg-primary/90 text-white px-4 py-2.5 rounded-lg font-semibold transition-all shadow-sm"
           data-testid="button-create-new-saved-page"
         >
           <Plus size={18} /> New Bill
@@ -108,7 +108,7 @@ export default function Saved() {
               </p>
               <button 
                 onClick={() => setLocation("/")}
-                className="text-blue-600 font-semibold hover:text-blue-700 hover:underline"
+                className="text-primary font-semibold hover:text-primary/80 hover:underline"
               >
                 Go create one
               </button>
@@ -118,12 +118,12 @@ export default function Saved() {
               {invoices.map((saved) => (
                 <div 
                   key={saved.id} 
-                  className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 border border-slate-200 rounded-lg bg-white hover:border-blue-300 hover:shadow-md transition-all group"
+                  className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 border border-slate-200 rounded-lg bg-white hover:border-primary/40 hover:shadow-md transition-all group"
                   data-testid={`row-saved-invoice-${saved.id}`}
                 >
                   <div className="min-w-0 flex-1 cursor-pointer" onClick={() => handleOpen(saved)}>
-                    <h3 className="text-base font-semibold text-slate-900 mb-1 flex items-center gap-2 hover:text-blue-600 transition-colors">
-                      <Calendar size={16} className="text-blue-500" />
+                    <h3 className="text-base font-semibold text-slate-900 mb-1 flex items-center gap-2 group-hover:text-primary transition-colors">
+                      <Calendar size={16} className="text-primary/70" />
                       {saved.month || 'Untitled month'}
                     </h3>
                     <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-slate-500">
@@ -153,7 +153,7 @@ export default function Saved() {
                       <Download size={16} /> {downloadingId === saved.id ? "..." : "PDF"}
                     </button>
                     <button 
-                      className="flex-1 sm:flex-none flex items-center justify-center gap-2 px-3 py-2 bg-blue-50 text-blue-700 hover:bg-blue-100 hover:text-blue-800 rounded-md text-sm font-semibold transition-colors"
+                      className="flex-1 sm:flex-none flex items-center justify-center gap-2 px-3 py-2 bg-primary/5 text-primary hover:bg-primary/10 hover:text-primary/90 rounded-md text-sm font-semibold transition-colors"
                       data-testid={`button-open-invoice-${saved.id}`} 
                       onClick={() => handleOpen(saved)} 
                       aria-label={`Open ${saved.month} bill`}

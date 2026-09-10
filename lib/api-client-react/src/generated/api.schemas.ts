@@ -29,6 +29,10 @@ export interface InvoiceInput {
   fuelRate: string;
   engineOilConsumed: string;
   engineOilRate: string;
+  accountHolderName: string;
+  accountNumber: string;
+  ifsc: string;
+  bankName: string;
 }
 
 export type Invoice = InvoiceInput & {

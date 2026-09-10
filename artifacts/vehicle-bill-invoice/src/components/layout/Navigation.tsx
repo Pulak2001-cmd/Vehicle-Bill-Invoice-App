@@ -17,7 +17,7 @@ export function Navigation() {
         <div className="flex h-16 justify-between items-center">
           <div className="flex-shrink-0 flex items-center">
             <span className="text-xl font-serif font-bold text-slate-900 tracking-tight">
-              Vehicle<span className="text-blue-600">Bill</span>
+              Vehicle<span className="text-primary">Bill</span>
             </span>
           </div>
           
@@ -57,7 +57,7 @@ export function Navigation() {
                 className={cn(
                   "inline-flex flex-col items-center gap-1 min-w-[80px] px-2 py-2 text-xs font-medium rounded-md transition-colors whitespace-nowrap",
                   isActive
-                    ? "bg-blue-50 text-blue-700"
+                    ? "bg-primary/5 text-primary"
                     : "text-slate-500 hover:bg-slate-100 hover:text-slate-900"
                 )}
                 data-testid={`nav-mobile-${label.toLowerCase().replace(/\s+/g, '-')}`}

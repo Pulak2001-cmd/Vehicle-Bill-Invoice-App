@@ -156,6 +156,14 @@ components:
           type: string
         engineOilRate:
           type: string
+        accountHolderName:
+          type: string
+        accountNumber:
+          type: string
+        ifsc:
+          type: string
+        bankName:
+          type: string
       required:
         - ownerName
         - ownerAddress
@@ -176,4 +184,8 @@ components:
         - fuelRate
         - engineOilConsumed
         - engineOilRate
+        - accountHolderName
+        - accountNumber
+        - ifsc
+        - bankName
 

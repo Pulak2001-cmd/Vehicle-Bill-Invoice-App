@@ -39,7 +39,11 @@ export const ListInvoicesResponseItem = zod.object({
   "fuelConsumption": zod.string(),
   "fuelRate": zod.string(),
   "engineOilConsumed": zod.string(),
-  "engineOilRate": zod.string()
+  "engineOilRate": zod.string(),
+  "accountHolderName": zod.string(),
+  "accountNumber": zod.string(),
+  "ifsc": zod.string(),
+  "bankName": zod.string()
 }).and(zod.object({
   "id": zod.number().int(),
   "createdAt": zod.coerce.date(),
@@ -70,7 +74,11 @@ export const CreateInvoiceBody = zod.object({
   "fuelConsumption": zod.string(),
   "fuelRate": zod.string(),
   "engineOilConsumed": zod.string(),
-  "engineOilRate": zod.string()
+  "engineOilRate": zod.string(),
+  "accountHolderName": zod.string(),
+  "accountNumber": zod.string(),
+  "ifsc": zod.string(),
+  "bankName": zod.string()
 })
 
 export const CreateInvoiceResponse = zod.object({
@@ -92,7 +100,11 @@ export const CreateInvoiceResponse = zod.object({
   "fuelConsumption": zod.string(),
   "fuelRate": zod.string(),
   "engineOilConsumed": zod.string(),
-  "engineOilRate": zod.string()
+  "engineOilRate": zod.string(),
+  "accountHolderName": zod.string(),
+  "accountNumber": zod.string(),
+  "ifsc": zod.string(),
+  "bankName": zod.string()
 }).and(zod.object({
   "id": zod.number().int(),
   "createdAt": zod.coerce.date(),
@@ -126,7 +138,11 @@ export const UpdateInvoiceBody = zod.object({
   "fuelConsumption": zod.string(),
   "fuelRate": zod.string(),
   "engineOilConsumed": zod.string(),
-  "engineOilRate": zod.string()
+  "engineOilRate": zod.string(),
+  "accountHolderName": zod.string(),
+  "accountNumber": zod.string(),
+  "ifsc": zod.string(),
+  "bankName": zod.string()
 })
 
 export const UpdateInvoiceResponse = zod.object({
@@ -148,7 +164,11 @@ export const UpdateInvoiceResponse = zod.object({
   "fuelConsumption": zod.string(),
   "fuelRate": zod.string(),
   "engineOilConsumed": zod.string(),
-  "engineOilRate": zod.string()
+  "engineOilRate": zod.string(),
+  "accountHolderName": zod.string(),
+  "accountNumber": zod.string(),
+  "ifsc": zod.string(),
+  "bankName": zod.string()
 }).and(zod.object({
   "id": zod.number().int(),
   "createdAt": zod.coerce.date(),
