@@ -8,7 +8,7 @@ import {
 } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useRef, useState } from "react";
-import { money, numberValue } from "@/lib/utils";
+import { calculateInvoice, money } from "@/lib/utils";
 import { PdfGenerator, PdfGeneratorHandle } from "@/components/PdfGenerator";
 
 export default function Saved() {
@@ -136,8 +136,12 @@ export default function Saved() {
                         Saved {new Date(saved.createdAt).toLocaleDateString('en-IN')}
                       </span>
                       <span className="hidden sm:inline text-slate-300">•</span>
-                      <span className="font-mono font-medium text-slate-700 bg-slate-100 px-2 py-0.5 rounded">
-                        {saved.hiringCharge ? money(numberValue(saved.hiringCharge)) : 'No hiring charge'}
+                      <span
+                        className="font-mono font-semibold text-primary bg-primary/10 px-2 py-0.5 rounded"
+                        title="Final invoice amount"
+                        data-testid={`text-final-amount-${saved.id}`}
+                      >
+                        Final: {money(calculateInvoice(saved).net)}
                       </span>
                     </div>
                   </div>
