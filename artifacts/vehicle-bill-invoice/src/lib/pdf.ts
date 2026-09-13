@@ -20,14 +20,21 @@ export async function generatePDF(
     format: 'a4',
     compress: true,
   });
+  
   const calculations = calculateInvoice(invoice);
   const pageWidth = pdf.internal.pageSize.getWidth();
   const margin = 15;
   const contentWidth = pageWidth - margin * 2;
-  const navy: [number, number, number] = [24, 48, 76];
-  const blue: [number, number, number] = [36, 99, 160];
-  const paleBlue: [number, number, number] = [236, 242, 248];
-  const ink: [number, number, number] = [25, 35, 45];
+  
+  // Transport Indigo visual system colors
+  const primary: [number, number, number] = [23, 37, 84]; 
+  const slate900: [number, number, number] = [15, 23, 42];
+  const slate700: [number, number, number] = [51, 65, 85];
+  const slate500: [number, number, number] = [100, 116, 139];
+  const slate400: [number, number, number] = [148, 163, 184];
+  const slate300: [number, number, number] = [203, 213, 225];
+  const slate200: [number, number, number] = [226, 232, 240];
+  const slate50: [number, number, number] = [248, 250, 252];
 
   pdf.setProperties({
     title: `Vehicle Bill - ${valueOrDash(invoice.month)}`,
@@ -35,188 +42,247 @@ export async function generatePDF(
     author: valueOrDash(invoice.ownerName),
   });
 
-  pdf.setDrawColor(...navy);
-  pdf.setFillColor(...navy);
-  pdf.rect(0, 0, pageWidth, 6, 'F');
+  // Top band
+  pdf.setFillColor(...primary);
+  pdf.rect(0, 0, pageWidth, 4, 'F');
 
-  pdf.setTextColor(...navy);
+  // Header Left (Owner)
+  pdf.setTextColor(...slate900);
   pdf.setFont('times', 'bold');
-  pdf.setFontSize(17);
-  pdf.text(valueOrDash(invoice.ownerName).toUpperCase(), margin, 18);
+  pdf.setFontSize(22);
+  pdf.text(valueOrDash(invoice.ownerName).toUpperCase(), margin, 20);
 
-  pdf.setTextColor(...ink);
+  pdf.setTextColor(...slate500);
   pdf.setFont('helvetica', 'normal');
-  pdf.setFontSize(8.5);
-  const ownerAddress = pdf.splitTextToSize(valueOrDash(invoice.ownerAddress), 112);
-  pdf.text(ownerAddress, margin, 24);
+  pdf.setFontSize(9);
+  const ownerAddress = pdf
+    .splitTextToSize(valueOrDash(invoice.ownerAddress), 95)
+    .slice(0, 3);
+  pdf.text(ownerAddress, margin, 26);
 
-  pdf.setFont('helvetica', 'bold');
-  pdf.text(`PAN: ${valueOrDash(invoice.pan)}`, pageWidth - margin, 18, { align: 'right' });
-  pdf.text(`MOB: ${valueOrDash(invoice.mobile)}`, pageWidth - margin, 24, { align: 'right' });
+  // Header Right (Meta)
+  const rightX = pageWidth - margin;
+  const labelX = rightX - 35;
 
-  const headerBottom = Math.max(34, 25 + ownerAddress.length * 3.6);
-  pdf.setLineWidth(0.7);
-  pdf.line(margin, headerBottom, pageWidth - margin, headerBottom);
+  const drawMeta = (label: string, value: string, yPos: number) => {
+    pdf.setTextColor(...slate400);
+    pdf.setFont('helvetica', 'bold');
+    pdf.setFontSize(7.5);
+    pdf.text(label, labelX, yPos);
+    
+    pdf.setTextColor(...slate900);
+    pdf.text(value, rightX, yPos, { align: 'right' });
+  };
 
-  pdf.setFontSize(8.5);
-  pdf.setFont('helvetica', 'bold');
-  pdf.text(`REF: ${valueOrDash(invoice.reference)}`, margin, headerBottom + 7);
-  pdf.text(`DATE: ${valueOrDash(invoice.date)}`, pageWidth - margin, headerBottom + 7, { align: 'right' });
+  drawMeta('PAN', valueOrDash(invoice.pan), 18);
+  drawMeta('MOB', valueOrDash(invoice.mobile), 23);
+  drawMeta('REF', valueOrDash(invoice.reference), 30);
+  drawMeta('DATE', valueOrDash(invoice.date), 35);
 
+  // Document Title
+  const titleY = Math.max(34, 26 + ownerAddress.length * 4) + 10;
+
+  pdf.setDrawColor(...slate200);
+  pdf.setLineWidth(0.3);
+  pdf.line(margin, titleY - 1.5, pageWidth / 2 - 22, titleY - 1.5);
+  pdf.line(pageWidth / 2 + 22, titleY - 1.5, pageWidth - margin, titleY - 1.5);
+
+  pdf.setTextColor(...primary);
   pdf.setFont('times', 'bold');
   pdf.setFontSize(15);
-  pdf.text('VEHICLE BILL', pageWidth / 2, headerBottom + 20, { align: 'center' });
-  pdf.setLineWidth(0.35);
-  pdf.line(pageWidth / 2 - 24, headerBottom + 22, pageWidth / 2 + 24, headerBottom + 22);
+  pdf.text('VEHICLE BILL', pageWidth / 2, titleY, { align: 'center' });
 
-  let y = headerBottom + 31;
+  // Bill To & Subject Block
+  const blockY = titleY + 8;
+  const halfWidth = (contentWidth - 10) / 2;
+
+  const recipientLines = pdf
+    .splitTextToSize(valueOrDash(invoice.recipient), halfWidth - 10)
+    .slice(0, 5);
+  const subjectText = `Sir, I am submitting the hiring charges bill of my vehicle for the month of ${valueOrDash(invoice.month).toUpperCase()} which is given below.`;
+  const subjectLines = pdf
+    .splitTextToSize(subjectText, halfWidth - 15)
+    .slice(0, 5);
+
+  const leftH = recipientLines.length * 4 + 14;
+  const rightH = subjectLines.length * 4 + 14;
+  const blockH = Math.max(leftH, rightH, 24);
+
+  pdf.setFillColor(...slate50);
+  pdf.setDrawColor(...slate200);
+  pdf.roundedRect(margin, blockY, contentWidth, blockH, 2, 2, 'FD');
+
+  // Left side
+  pdf.setTextColor(...slate400);
   pdf.setFont('helvetica', 'bold');
+  pdf.setFontSize(7);
+  pdf.text('BILL TO', margin + 5, blockY + 6);
+
+  pdf.setTextColor(...slate900);
   pdf.setFontSize(8.5);
-  pdf.text('BILL TO', margin, y);
-  y += 5;
-  pdf.setFillColor(...paleBlue);
-  pdf.setDrawColor(185, 200, 215);
-  const recipientLines = pdf.splitTextToSize(valueOrDash(invoice.recipient).toUpperCase(), 105).slice(0, 5);
-  const recipientHeight = Math.max(20, recipientLines.length * 4 + 7);
-  pdf.roundedRect(margin, y, contentWidth, recipientHeight, 1.5, 1.5, 'FD');
-  pdf.setTextColor(...navy);
+  pdf.text(recipientLines, margin + 5, blockY + 11);
+
+  // Divider
+  pdf.setDrawColor(...slate200);
+  pdf.line(margin + halfWidth + 5, blockY + 4, margin + halfWidth + 5, blockY + blockH - 4);
+
+  // Right side
+  pdf.setTextColor(...slate400);
+  pdf.setFontSize(7);
+  pdf.text('SUBJECT', margin + halfWidth + 10, blockY + 6);
+
+  pdf.setTextColor(...slate700);
+  pdf.setFont('helvetica', 'normal');
+  pdf.setFontSize(8.5);
+  pdf.text(subjectLines, margin + halfWidth + 10, blockY + 11);
+
+  // Table
+  let y = blockY + blockH + 8;
+
+  pdf.setDrawColor(...primary);
+  pdf.setLineWidth(0.5);
+  pdf.line(margin, y, pageWidth - margin, y);
+  y += 5.5;
+
+  pdf.setTextColor(...primary);
   pdf.setFont('helvetica', 'bold');
-  pdf.setFontSize(8.5);
-  pdf.text(recipientLines, margin + 4, y + 6);
-  y += recipientHeight + 7;
+  pdf.setFontSize(7);
+  const slWidth = 10;
 
-  pdf.setTextColor(...ink);
-  pdf.setFont('times', 'normal');
-  pdf.setFontSize(9.5);
-  const statement = `Sir, I am submitting the hiring charges bill of my vehicle for the month of ${valueOrDash(invoice.month).toUpperCase()}, as detailed below.`;
-  pdf.text(pdf.splitTextToSize(statement, contentWidth), margin, y);
-  y += 12;
+  pdf.text('#', margin + 2, y);
+  pdf.text('PARTICULARS', margin + slWidth, y);
+  pdf.text('DETAILS / AMOUNT', pageWidth - margin - 2, y, { align: 'right' });
 
-  const rows: Array<[string, string]> = [
-    ['Vehicle number', valueOrDash(invoice.vehicleNo)],
-    ['Name of the vehicle owner', valueOrDash(invoice.vehicleOwner)],
-    ['Hiring charge per day', invoice.hiringCharge ? formatMoney(numberValue(invoice.hiringCharge)) : '—'],
-    ['Days in the month', valueOrDash(invoice.daysInMonth)],
-    ['Total hiring charge', formatMoney(calculations.hiringAmount)],
-    ['Overtime hours', valueOrDash(invoice.overTimeHours)],
-    ['Overtime rate per hour', invoice.overTimeRate ? formatMoney(numberValue(invoice.overTimeRate)) : '—'],
-    ['Total overtime amount', formatMoney(calculations.overTimeAmount)],
-    ['Total run during the month', invoice.totalKm ? `${numberValue(invoice.totalKm).toLocaleString('en-IN')} KM` : '—'],
-    [`Fuel consumed @ ${valueOrDash(invoice.fuelConsumption)} KM/L`, `${calculations.fuelConsumed.toFixed(2)} LTR`],
-    ['Fuel rate per litre', invoice.fuelRate ? formatMoney(numberValue(invoice.fuelRate)) : '—'],
-    ['Price of consumed fuel', formatMoney(calculations.fuelPrice)],
-    ['Engine oil consumed', `${numberValue(invoice.engineOilConsumed).toFixed(2)} LTR`],
-    ['Total amount of engine oil', formatMoney(calculations.oilAmount)],
+  y += 2.5;
+  pdf.line(margin, y, pageWidth - margin, y);
+  y += 1.5;
+
+  const rows: Array<{ sl: string; part: string; val: string; bold?: boolean; isTotal?: boolean }> = [
+    { sl: '01', part: 'Vehicle No.', val: valueOrDash(invoice.vehicleNo) },
+    { sl: '02', part: 'Name of the vehicle owner', val: valueOrDash(invoice.vehicleOwner) },
+    { sl: '03', part: 'Hiring charge (Rs)', val: invoice.hiringCharge ? formatMoney(numberValue(invoice.hiringCharge)) : '—' },
+    { sl: '04', part: 'Days in the month', val: valueOrDash(invoice.daysInMonth) },
+    { sl: '05', part: 'Over time hours', val: valueOrDash(invoice.overTimeHours) },
+    { sl: '06', part: 'Over time rate', val: invoice.overTimeRate ? formatMoney(numberValue(invoice.overTimeRate)) : '—' },
+    { sl: '07', part: 'Total Over Time Amount', val: formatMoney(calculations.overTimeAmount), bold: true, isTotal: true },
+    { sl: '08', part: 'Total run during the month', val: invoice.totalKm ? `${numberValue(invoice.totalKm).toLocaleString('en-IN')} KM` : '—' },
+    { sl: '09', part: `Total fuel consumed @ ${invoice.fuelConsumption || '10'} KMS/LTR`, val: `${calculations.fuelConsumed.toFixed(2)} LTR` },
+    { sl: '10', part: 'Fuel consumed', val: `${calculations.fuelConsumed.toFixed(2)} LTR` },
+    { sl: '11', part: 'Rate of fuel (Rs)', val: invoice.fuelRate ? formatMoney(numberValue(invoice.fuelRate)) : '—' },
+    { sl: '12', part: 'Price of consumed fuel', val: formatMoney(calculations.fuelPrice), bold: true, isTotal: true },
+    { sl: '13', part: 'Total engine oil consumed', val: `${numberValue(invoice.engineOilConsumed).toFixed(2)} LTR` },
+    { sl: '14', part: 'Total amount of engine oil', val: formatMoney(calculations.oilAmount), bold: true, isTotal: true },
   ];
 
-  const slWidth = 12;
-  const detailsWidth = 55;
-  const particularsWidth = contentWidth - slWidth - detailsWidth;
-  const rowHeight = 7.2;
+  const rowHeight = 6.5;
+  pdf.setLineWidth(0.1);
 
-  pdf.setFillColor(...navy);
-  pdf.setDrawColor(...navy);
-  pdf.rect(margin, y, contentWidth, 9, 'FD');
-  pdf.setTextColor(255, 255, 255);
-  pdf.setFont('helvetica', 'bold');
-  pdf.setFontSize(8);
-  pdf.text('SL', margin + slWidth / 2, y + 5.8, { align: 'center' });
-  pdf.text('PARTICULARS', margin + slWidth + 3, y + 5.8);
-  pdf.text('DETAILS / AMOUNT', pageWidth - margin - 3, y + 5.8, { align: 'right' });
-  y += 9;
-
-  rows.forEach(([label, value], index) => {
-    if (index % 2 === 1) {
-      pdf.setFillColor(246, 248, 250);
+  rows.forEach((row, i) => {
+    if (row.isTotal) {
+      pdf.setFillColor(...slate50);
       pdf.rect(margin, y, contentWidth, rowHeight, 'F');
     }
-    pdf.setDrawColor(165, 175, 185);
-    pdf.rect(margin, y, contentWidth, rowHeight);
-    pdf.line(margin + slWidth, y, margin + slWidth, y + rowHeight);
-    pdf.line(pageWidth - margin - detailsWidth, y, pageWidth - margin - detailsWidth, y + rowHeight);
-    pdf.setTextColor(...ink);
+
+    pdf.setTextColor(...slate400);
     pdf.setFont('helvetica', 'normal');
-    pdf.setFontSize(7.6);
-    pdf.text(String(index + 1).padStart(2, '0'), margin + slWidth / 2, y + 4.8, { align: 'center' });
-    pdf.setFont('helvetica', 'bold');
-    pdf.text(label.toUpperCase(), margin + slWidth + 3, y + 4.8);
-    pdf.text(value, pageWidth - margin - 3, y + 4.8, { align: 'right' });
+    pdf.setFontSize(7.5);
+    pdf.text(row.sl, margin + 2, y + 4.5);
+    
+    const labelColor = row.isTotal ? primary : slate700;
+    pdf.setTextColor(...labelColor);
+    pdf.setFont('helvetica', row.isTotal ? 'bold' : 'normal');
+    pdf.setFontSize(8);
+    pdf.text(row.part.toUpperCase(), margin + slWidth, y + 4.5);
+    
+    const valueColor = row.isTotal ? primary : slate900;
+    pdf.setTextColor(...valueColor);
+    pdf.setFont('helvetica', row.bold ? 'bold' : 'normal');
+    pdf.text(row.val, pageWidth - margin - 2, y + 4.5, { align: 'right' });
+    
     y += rowHeight;
+    
+    if (i < rows.length - 1) {
+      pdf.setDrawColor(...slate200);
+      pdf.line(margin, y, pageWidth - margin, y);
+    }
   });
 
-  pdf.setFillColor(...blue);
-  pdf.setDrawColor(...blue);
-  pdf.rect(margin, y + 2, contentWidth, 11, 'FD');
+  // Net Amount Block
+  y += 1;
+  pdf.setFillColor(...primary);
+  pdf.rect(margin, y, contentWidth, 10, 'F');
   pdf.setTextColor(255, 255, 255);
   pdf.setFont('helvetica', 'bold');
-  pdf.setFontSize(9);
-  pdf.text('NET AMOUNT CLAIM FOR THE MONTH', margin + 4, y + 9);
-  pdf.setFontSize(12);
-  pdf.text(formatMoney(calculations.net), pageWidth - margin - 4, y + 9, { align: 'right' });
+  pdf.setFontSize(8.5);
+  pdf.text('NET AMOUNT CLAIM FOR THE MONTH', margin + 4, y + 6.5);
+  pdf.setFontSize(11);
+  pdf.text(formatMoney(calculations.net), pageWidth - margin - 4, y + 7, { align: 'right' });
+  y += 16;
 
-  const footerY = 270;
-  
-  // Payment Request Note
-  pdf.setTextColor(...ink);
+  // Payment note
+  pdf.setTextColor(245, 158, 11);
+  pdf.setFont('helvetica', 'bold');
+  pdf.setFontSize(11);
+  pdf.text('*', margin, y);
+  pdf.setTextColor(...slate500);
+  pdf.setFontSize(7);
+  pdf.text('YOU ARE REQUESTED TO MAKE PAYMENT SHORTLY.', margin + 4, y - 0.5);
+
+  // Footer / Bank details
+  const footerY = Math.max(y + 8, 250);
+
+  const bankBoxW = 85;
+  pdf.setDrawColor(...slate200);
+  pdf.setFillColor(...slate50);
+  pdf.roundedRect(margin, footerY, bankBoxW, 26, 2, 2, 'FD');
+
+  pdf.setFillColor(...primary);
+  pdf.circle(margin + 6, footerY + 5, 0.8, 'F');
+
+  pdf.setTextColor(...primary);
   pdf.setFont('helvetica', 'bold');
   pdf.setFontSize(7);
-  pdf.text('* YOU ARE REQUESTED TO MAKE PAYMENT SHORTLY.', margin, footerY - 30);
-  
-  // Bank Details Box on the left
-  const bankBoxWidth = 85;
-  const bankBoxY = footerY - 24;
-  const bankBoxHeight = 28;
-  
-  pdf.setDrawColor(185, 200, 215);
-  pdf.setFillColor(246, 248, 250);
-  pdf.roundedRect(margin, bankBoxY, bankBoxWidth, bankBoxHeight, 1.5, 1.5, 'FD');
-  
-  pdf.setTextColor(...navy);
-  pdf.setFont('helvetica', 'bold');
-  pdf.setFontSize(7);
-  pdf.text('BANK DETAILS FOR RTGS/NEFT', margin + 4, bankBoxY + 5);
-  pdf.setDrawColor(200, 215, 230);
-  pdf.line(margin + 4, bankBoxY + 7, margin + bankBoxWidth - 4, bankBoxY + 7);
-  
-  pdf.setTextColor(...ink);
-  
-  const bankStartY = bankBoxY + 11.5;
-  const labelX = margin + 4;
-  const valX = margin + 22;
+  pdf.text('BANK DETAILS FOR RTGS/NEFT', margin + 9, footerY + 6);
+
+  const labelXBank = margin + 5;
+  const valXBank = margin + 28;
+  let by = footerY + 11.5;
   const lh = 4.5;
-  
-  pdf.setFont('helvetica', 'normal');
-  pdf.text('A/C Name:', labelX, bankStartY);
-  pdf.setFont('helvetica', 'bold');
-  pdf.text(valueOrDash(invoice.accountHolderName), valX, bankStartY);
-  
-  pdf.setFont('helvetica', 'normal');
-  pdf.text('A/C Number:', labelX, bankStartY + lh);
-  pdf.setFont('helvetica', 'bold');
-  pdf.text(valueOrDash(invoice.accountNumber), valX, bankStartY + lh);
-  
-  pdf.setFont('helvetica', 'normal');
-  pdf.text('IFSC Code:', labelX, bankStartY + lh*2);
-  pdf.setFont('helvetica', 'bold');
-  pdf.text(valueOrDash(invoice.ifsc), valX, bankStartY + lh*2);
-  
-  pdf.setFont('helvetica', 'normal');
-  pdf.text('Bank Name:', labelX, bankStartY + lh*3);
-  pdf.setFont('helvetica', 'bold');
-  pdf.text(valueOrDash(invoice.bankName), valX, bankStartY + lh*3);
 
-  // Signature Block on the right
+  const drawBank = (l: string, v: string) => {
+    pdf.setTextColor(...slate500);
+    pdf.setFont('helvetica', 'normal');
+    pdf.setFontSize(7);
+    pdf.text(l, labelXBank, by);
+    pdf.setTextColor(...slate900);
+    pdf.setFont('helvetica', 'bold');
+    pdf.text(v, valXBank, by);
+    by += lh;
+  };
+
+  drawBank('A/C Name:', valueOrDash(invoice.accountHolderName));
+  drawBank('A/C Number:', valueOrDash(invoice.accountNumber));
+  drawBank('IFSC Code:', valueOrDash(invoice.ifsc));
+  drawBank('Bank Name:', valueOrDash(invoice.bankName));
+
+  // Signature
+  pdf.setTextColor(...slate400);
   pdf.setFont('helvetica', 'bold');
-  pdf.setFontSize(8);
-  pdf.text('THANKING YOU', pageWidth - margin - 29, footerY - 18, { align: 'center' });
-  pdf.setDrawColor(...navy);
-  pdf.line(pageWidth - margin - 58, footerY - 3, pageWidth - margin, footerY - 3);
-  pdf.setTextColor(...navy);
-  pdf.text(valueOrDash(invoice.ownerName).toUpperCase(), pageWidth - margin - 29, footerY + 1, { align: 'center' });
-  pdf.setFont('helvetica', 'normal');
   pdf.setFontSize(7);
-  pdf.setTextColor(...ink);
-  pdf.text('SIGNATURE OF OWNER', pageWidth - margin - 29, footerY + 5, { align: 'center' });
+  pdf.text('THANKING YOU', pageWidth - margin - 25, footerY + 3, { align: 'center' });
+
+  pdf.setDrawColor(...slate300);
+  pdf.line(pageWidth - margin - 45, footerY + 18, pageWidth - margin - 5, footerY + 18);
+
+  pdf.setTextColor(...slate900);
+  pdf.setFont('times', 'bold');
+  pdf.setFontSize(10);
+  pdf.text(valueOrDash(invoice.ownerName).toUpperCase(), pageWidth - margin - 25, footerY + 22, { align: 'center' });
+
+  pdf.setTextColor(...slate500);
+  pdf.setFont('helvetica', 'bold');
+  pdf.setFontSize(6.5);
+  pdf.text('SIGNATURE OF OWNER', pageWidth - margin - 25, footerY + 25, { align: 'center' });
 
   pdf.save(`${filename}.pdf`);
 }

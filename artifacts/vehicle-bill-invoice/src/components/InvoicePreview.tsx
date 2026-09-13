@@ -13,186 +13,167 @@ export function InvoicePreview({
   return (
     <article 
       id={id}
-      className="bg-white border-x-4 border-b-4 border-t-8 border-primary shadow-2xl print:shadow-none print:border-none print:m-0 mx-auto overflow-hidden text-slate-900 relative print:p-0 print:max-w-none w-full max-w-[800px]" 
-      data-testid={id}
+      className="bg-white mx-auto relative overflow-hidden text-slate-900 w-full max-w-[800px] shadow-2xl print:shadow-none print:m-0 print:p-0 print:border-none print:block font-sans"
       style={{ minHeight: '297mm' }}
+      data-testid={id}
     >
-      <div className="p-8 sm:p-12 print:p-0 mx-auto box-border flex flex-col font-serif h-full">
+      <div className="h-2 sm:h-3 w-full bg-primary print:bg-primary"></div>
+      
+      <div className="p-8 sm:p-12 print:p-10 mx-auto box-border flex flex-col h-full bg-white">
         
-        {/* Header */}
-        <div className="flex justify-between items-end border-b-2 border-primary pb-5 mb-5">
-          <div>
-            <h1 className="text-2xl sm:text-3xl font-bold text-primary tracking-tight uppercase" data-testid="text-owner-name">
+        {/* Header Section */}
+        <div className="flex flex-col sm:flex-row justify-between items-start mb-8 gap-6">
+          <div className="max-w-md">
+            <h1 className="font-serif text-3xl sm:text-4xl font-extrabold text-slate-900 uppercase tracking-tight leading-none mb-3" data-testid="text-owner-name">
               {invoice.ownerName || 'OWNER NAME'}
             </h1>
-            <p className="text-sm text-slate-700 mt-2 max-w-sm whitespace-pre-line leading-relaxed font-sans font-medium" data-testid="text-owner-address">
+            <p className="text-sm text-slate-600 whitespace-pre-line leading-relaxed" data-testid="text-owner-address">
               {invoice.ownerAddress || 'Owner Address'}
             </p>
           </div>
-          <div className="text-right text-xs sm:text-sm text-slate-700 font-sans font-bold tracking-wide leading-relaxed">
-            <p>PAN: {invoice.pan || '—'}</p>
-            <p>MOB: {invoice.mobile || '—'}</p>
+          
+          <div className="flex flex-col gap-1.5 text-sm w-full sm:w-auto">
+            <div className="flex justify-between sm:justify-end gap-4">
+              <span className="text-slate-400 font-bold tracking-widest text-[10px] uppercase mt-0.5">PAN</span>
+              <span className="font-mono font-bold text-slate-900">{invoice.pan || '—'}</span>
+            </div>
+            <div className="flex justify-between sm:justify-end gap-4">
+              <span className="text-slate-400 font-bold tracking-widest text-[10px] uppercase mt-0.5">MOB</span>
+              <span className="font-mono font-bold text-slate-900">{invoice.mobile || '—'}</span>
+            </div>
+            <div className="flex justify-between sm:justify-end gap-4 mt-2">
+              <span className="text-slate-400 font-bold tracking-widest text-[10px] uppercase mt-0.5">REF</span>
+              <span className="font-mono font-bold text-slate-900" data-testid="text-reference">{invoice.reference || '—'}</span>
+            </div>
+            <div className="flex justify-between sm:justify-end gap-4">
+              <span className="text-slate-400 font-bold tracking-widest text-[10px] uppercase mt-0.5">DATE</span>
+              <span className="font-mono font-bold text-slate-900" data-testid="text-date">{invoice.date || '—'}</span>
+            </div>
           </div>
         </div>
 
-        <div className="flex justify-between text-xs sm:text-sm font-bold text-slate-600 mb-8 font-sans uppercase tracking-wider">
-          <p>Ref: <span className="text-slate-900 ml-1" data-testid="text-reference">{invoice.reference || '—'}</span></p>
-          <p>Date: <span className="text-slate-900 ml-1" data-testid="text-date">{invoice.date || '—'}</span></p>
+        {/* Title */}
+        <div className="flex items-center gap-4 mb-8">
+          <div className="flex-1 h-px bg-slate-200 print:bg-slate-300"></div>
+          <h2 className="text-xl sm:text-2xl font-serif font-bold text-primary tracking-widest uppercase px-2 text-center">Vehicle Bill</h2>
+          <div className="flex-1 h-px bg-slate-200 print:bg-slate-300"></div>
         </div>
 
-        <div className="text-center mb-8 relative">
-          <h2 className="inline-block text-xl sm:text-2xl font-bold text-primary bg-white px-4 relative z-10">
-            VEHICLE BILL
-          </h2>
-          <div className="absolute top-1/2 left-0 w-full h-px bg-primary/20 -z-0"></div>
+        {/* Bill To & Subject */}
+        <div className="bg-slate-50 border border-slate-200 rounded-lg p-5 mb-8 flex flex-col sm:flex-row justify-between gap-6 print:bg-slate-50 print:border-slate-200 print:break-inside-avoid">
+          <div className="flex-1">
+            <h3 className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5">Bill To</h3>
+            <p className="font-bold text-slate-900 whitespace-pre-line leading-relaxed text-sm" data-testid="text-recipient">
+              {invoice.recipient || 'Recipient Details'}
+            </p>
+          </div>
+          <div className="w-px bg-slate-200 hidden sm:block"></div>
+          <div className="flex-1">
+            <h3 className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5">Subject</h3>
+            <p className="text-sm text-slate-700 leading-relaxed font-medium text-justify">
+              Sir, I am submitting the hiring charges bill of my vehicle for the month of <span className="font-bold text-slate-900 uppercase mx-1">{invoice.month || '________'}</span> which is given below.
+            </p>
+          </div>
         </div>
 
-        <div className="mb-6 bg-slate-50/50 p-4 rounded-md border border-slate-200/60 print:bg-transparent print:border-none print:p-0">
-          <p className="font-sans font-bold text-slate-500 uppercase tracking-widest text-xs mb-2">Bill To</p>
-          <p className="whitespace-pre-line text-slate-900 font-sans font-bold leading-relaxed" data-testid="text-recipient">
-            {invoice.recipient || 'Recipient'}
-          </p>
-        </div>
-
-        <div className="mb-6 font-sans">
-          <p className="ml-1 leading-loose text-justify font-medium text-slate-700">
-            Sir, I am submitting the hiring charges bill of my vehicle for the month of <strong className="uppercase border-b border-primary px-2 text-primary">{invoice.month || '________'}</strong> which is given below.
-          </p>
-        </div>
-
-        <table className="w-full text-xs sm:text-sm border-collapse mb-8 font-sans border-2 border-slate-900 print:border-black">
-          <thead className="bg-slate-900 text-white print:bg-slate-100 print:text-black">
-            <tr>
-              <th className="border border-slate-900 print:border-black py-2.5 px-3 text-center w-12 font-bold uppercase tracking-widest text-[10px]">SL</th>
-              <th className="border border-slate-900 print:border-black py-2.5 px-3 text-left font-bold uppercase tracking-widest text-[10px]">PARTICULARS</th>
-              <th className="border border-slate-900 print:border-black py-2.5 px-3 text-right font-bold uppercase tracking-widest text-[10px]">DETAILS / AMOUNT</th>
-            </tr>
-          </thead>
-          <tbody className="[&>tr>td]:border [&>tr>td]:border-slate-900 [&>tr>td]:print:border-black [&>tr>td]:py-2.5 [&>tr>td]:px-3 [&>tr>td]:text-slate-900">
-            <tr>
-              <td className="text-center font-medium font-mono text-slate-500">01</td>
-              <td className="font-bold tracking-wide text-[11px] sm:text-xs">VEHICLE NO.</td>
-              <td className="text-right font-bold" data-testid="text-vehicle-no">{invoice.vehicleNo || '—'}</td>
-            </tr>
-            <tr className="bg-slate-50/50 print:bg-transparent">
-              <td className="text-center font-medium font-mono text-slate-500">02</td>
-              <td className="font-bold tracking-wide text-[11px] sm:text-xs">NAME OF THE VEHICLE OWNER</td>
-              <td className="text-right font-bold" data-testid="text-vehicle-owner">{invoice.vehicleOwner || '—'}</td>
-            </tr>
-            <tr>
-              <td className="text-center font-medium font-mono text-slate-500">03</td>
-              <td className="font-bold tracking-wide text-[11px] sm:text-xs">HIRING CHARGE (RS)</td>
-              <td className="text-right font-medium font-mono" data-testid="text-hiring-charge">{invoice.hiringCharge ? money(numberValue(invoice.hiringCharge)) : '—'}</td>
-            </tr>
-            <tr className="bg-slate-50/50 print:bg-transparent">
-              <td className="text-center font-medium font-mono text-slate-500">04</td>
-              <td className="font-bold tracking-wide text-[11px] sm:text-xs">DAYS IN THE MONTH</td>
-              <td className="text-right font-medium font-mono" data-testid="text-days-in-month">{invoice.daysInMonth || '—'}</td>
-            </tr>
-            <tr>
-              <td className="text-center font-medium font-mono text-slate-500">05</td>
-              <td className="font-bold tracking-wide text-[11px] sm:text-xs">OVER TIME HOURS</td>
-              <td className="text-right font-medium font-mono" data-testid="text-over-time-hours">{invoice.overTimeHours || '—'}</td>
-            </tr>
-            <tr className="bg-slate-50/50 print:bg-transparent">
-              <td className="text-center font-medium font-mono text-slate-500">06</td>
-              <td className="font-bold tracking-wide text-[11px] sm:text-xs">OVER TIME RATE</td>
-              <td className="text-right font-medium font-mono" data-testid="text-over-time-rate">{invoice.overTimeRate ? money(numberValue(invoice.overTimeRate)) : '—'}</td>
-            </tr>
-            <tr className="bg-primary/5 print:bg-slate-50/50">
-              <td className="text-center font-medium font-mono text-slate-500">07</td>
-              <td className="font-bold tracking-wide text-[11px] sm:text-xs text-primary">TOTAL OVER TIME AMOUNT</td>
-              <td className="text-right font-bold font-mono text-primary" data-testid="text-over-time-amount">{calculations.overTimeAmount ? money(calculations.overTimeAmount) : '—'}</td>
-            </tr>
-            <tr>
-              <td className="text-center font-medium font-mono text-slate-500">08</td>
-              <td className="font-bold tracking-wide text-[11px] sm:text-xs">TOTAL RUN DURING THE MONTH</td>
-              <td className="text-right font-medium font-mono" data-testid="text-total-km">{invoice.totalKm ? `${numberValue(invoice.totalKm).toLocaleString('en-IN')} KM` : '—'}</td>
-            </tr>
-            <tr className="bg-slate-50/50 print:bg-transparent">
-              <td className="text-center font-medium font-mono text-slate-500">09</td>
-              <td className="font-bold tracking-wide text-[11px] sm:text-xs">TOTAL FUEL CONSUMED@{invoice.fuelConsumption || '10'}KMS/LTR</td>
-              <td className="text-right font-medium font-mono" data-testid="text-fuel-consumed">{calculations.fuelConsumed ? `${calculations.fuelConsumed.toFixed(2)} LTR` : '—'}</td>
-            </tr>
-            <tr>
-              <td className="text-center font-medium font-mono text-slate-500">10</td>
-              <td className="font-bold tracking-wide text-[11px] sm:text-xs">FUEL CONSUMED</td>
-              <td className="text-right font-medium font-mono">{calculations.fuelConsumed ? `${calculations.fuelConsumed.toFixed(2)} LTR` : '—'}</td>
-            </tr>
-            <tr className="bg-slate-50/50 print:bg-transparent">
-              <td className="text-center font-medium font-mono text-slate-500">11</td>
-              <td className="font-bold tracking-wide text-[11px] sm:text-xs">RATE OF FUEL (RS)</td>
-              <td className="text-right font-medium font-mono" data-testid="text-fuel-rate">{invoice.fuelRate ? money(numberValue(invoice.fuelRate)) : '—'}</td>
-            </tr>
-            <tr className="bg-primary/5 print:bg-slate-50/50">
-              <td className="text-center font-medium font-mono text-slate-500">12</td>
-              <td className="font-bold tracking-wide text-[11px] sm:text-xs text-primary">PRICE OF CONSUMED FUEL</td>
-              <td className="text-right font-bold font-mono text-primary" data-testid="text-fuel-price">{calculations.fuelPrice ? money(calculations.fuelPrice) : '—'}</td>
-            </tr>
-            <tr>
-              <td className="text-center font-medium font-mono text-slate-500">13</td>
-              <td className="font-bold tracking-wide text-[11px] sm:text-xs">TOTAL ENGINE OIL CONSUMED</td>
-              <td className="text-right font-medium font-mono" data-testid="text-engine-oil">{invoice.engineOilConsumed ? `${numberValue(invoice.engineOilConsumed).toFixed(2)} LTR` : '—'}</td>
-            </tr>
-            <tr className="bg-primary/5 print:bg-slate-50/50">
-              <td className="text-center font-medium font-mono text-slate-500">14</td>
-              <td className="font-bold tracking-wide text-[11px] sm:text-xs text-primary">TOTAL AMOUNT OF ENGINE OIL</td>
-              <td className="text-right font-bold font-mono text-primary" data-testid="text-engine-oil-amount">{calculations.oilAmount ? money(calculations.oilAmount) : '—'}</td>
-            </tr>
-          </tbody>
-          <tfoot>
-            <tr className="bg-primary text-white print:bg-slate-200 print:text-black">
-              <td colSpan={2} className="border border-slate-900 print:border-black py-4 px-4 font-bold text-right tracking-widest text-sm">
-                NET AMOUNT CLAIM FOR THE MONTH
-              </td>
-              <td className="border border-slate-900 print:border-black py-4 px-4 font-bold text-right text-[17px] font-mono" data-testid="text-net-amount">
-                {money(calculations.net)}
-              </td>
-            </tr>
-          </tfoot>
-        </table>
-
-        <div className="mt-2 mb-12">
-          <p className="font-bold font-sans text-slate-600 text-[11px] tracking-widest uppercase">* YOU ARE REQUESTED TO MAKE PAYMENT SHORTLY.</p>
-        </div>
-
-        <div className="mt-auto flex flex-col sm:flex-row justify-between items-end gap-12 sm:gap-4">
+        {/* Particulars Table */}
+        <div className="mb-6 print:break-inside-avoid">
+          <table className="w-full text-sm border-collapse">
+            <thead>
+              <tr>
+                <th className="py-2.5 px-2 text-left font-bold text-primary tracking-widest text-[10px] uppercase w-10 border-b-2 border-primary">#</th>
+                <th className="py-2.5 px-2 text-left font-bold text-primary tracking-widest text-[10px] uppercase border-b-2 border-primary">Particulars</th>
+                <th className="py-2.5 px-2 text-right font-bold text-primary tracking-widest text-[10px] uppercase border-b-2 border-primary">Details / Amount</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100 border-b border-slate-200">
+              <TableRow sl="01" part="Vehicle No." val={invoice.vehicleNo} testId="text-vehicle-no" />
+              <TableRow sl="02" part="Name of the vehicle owner" val={invoice.vehicleOwner} testId="text-vehicle-owner" />
+              <TableRow sl="03" part="Hiring charge (Rs)" val={invoice.hiringCharge ? money(numberValue(invoice.hiringCharge)) : undefined} testId="text-hiring-charge" />
+              <TableRow sl="04" part="Days in the month" val={invoice.daysInMonth} testId="text-days-in-month" />
+              <TableRow sl="05" part="Over time hours" val={invoice.overTimeHours} testId="text-over-time-hours" />
+              <TableRow sl="06" part="Over time rate" val={invoice.overTimeRate ? money(numberValue(invoice.overTimeRate)) : undefined} testId="text-over-time-rate" />
+              <TableRow sl="07" part="Total Over Time Amount" val={calculations.overTimeAmount ? money(calculations.overTimeAmount) : undefined} testId="text-over-time-amount" isTotal />
+              <TableRow sl="08" part="Total run during the month" val={invoice.totalKm ? `${numberValue(invoice.totalKm).toLocaleString('en-IN')} KM` : undefined} testId="text-total-km" />
+              <TableRow sl="09" part={`Total fuel consumed @ ${invoice.fuelConsumption || '10'} KMS/LTR`} val={calculations.fuelConsumed ? `${calculations.fuelConsumed.toFixed(2)} LTR` : undefined} testId="text-fuel-consumed" />
+              <TableRow sl="10" part="Fuel consumed" val={calculations.fuelConsumed ? `${calculations.fuelConsumed.toFixed(2)} LTR` : undefined} />
+              <TableRow sl="11" part="Rate of fuel (Rs)" val={invoice.fuelRate ? money(numberValue(invoice.fuelRate)) : undefined} testId="text-fuel-rate" />
+              <TableRow sl="12" part="Price of consumed fuel" val={calculations.fuelPrice ? money(calculations.fuelPrice) : undefined} testId="text-fuel-price" isTotal />
+              <TableRow sl="13" part="Total engine oil consumed" val={invoice.engineOilConsumed ? `${numberValue(invoice.engineOilConsumed).toFixed(2)} LTR` : undefined} testId="text-engine-oil" />
+              <TableRow sl="14" part="Total amount of engine oil" val={calculations.oilAmount ? money(calculations.oilAmount) : undefined} testId="text-engine-oil-amount" isTotal />
+            </tbody>
+          </table>
           
-          {/* Bank Details */}
-          <div className="w-full sm:w-1/2 p-4 border border-slate-300 rounded-md bg-slate-50 print:bg-transparent print:border-black/50 print:rounded-none">
-            <h4 className="font-sans font-bold text-[10px] text-slate-500 uppercase tracking-widest mb-3 border-b border-slate-200 pb-2 print:border-black/20">Bank Details for RTGS/NEFT</h4>
-            <div className="space-y-2 font-sans text-xs sm:text-sm">
-              <div className="flex gap-2">
-                <span className="font-medium text-slate-500 w-24">A/C Name:</span>
-                <span className="font-bold text-slate-900">{invoice.accountHolderName || '—'}</span>
-              </div>
-              <div className="flex gap-2">
-                <span className="font-medium text-slate-500 w-24">A/C Number:</span>
-                <span className="font-bold text-slate-900 font-mono">{invoice.accountNumber || '—'}</span>
-              </div>
-              <div className="flex gap-2">
-                <span className="font-medium text-slate-500 w-24">IFSC Code:</span>
-                <span className="font-bold text-slate-900 font-mono">{invoice.ifsc || '—'}</span>
-              </div>
-              <div className="flex gap-2">
-                <span className="font-medium text-slate-500 w-24">Bank Name:</span>
-                <span className="font-bold text-slate-900">{invoice.bankName || '—'}</span>
-              </div>
+          <div className="bg-primary text-white flex justify-between items-center px-4 py-3 print:bg-primary print:text-white print:border-none print:shadow-none shadow-sm rounded-b-sm mt-1">
+            <div className="font-bold tracking-widest text-[10px] sm:text-xs uppercase">Net Amount Claim For The Month</div>
+            <div className="font-mono font-bold text-lg sm:text-xl" data-testid="text-net-amount">{money(calculations.net)}</div>
+          </div>
+        </div>
+
+        <div className="mb-10 print:mb-12">
+          <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest flex items-center gap-1.5">
+            <span className="text-amber-500 text-lg leading-none print:text-slate-500">*</span> 
+            You are requested to make payment shortly.
+          </p>
+        </div>
+
+        {/* Footer */}
+        <div className="flex flex-col sm:flex-row justify-between items-end gap-12 sm:gap-6 mt-auto print:break-inside-avoid">
+          
+          <div className="w-full sm:w-1/2 p-5 rounded-lg border border-slate-200 bg-slate-50 shadow-sm print:shadow-none print:bg-slate-50 print:border-slate-200">
+            <h4 className="text-[10px] font-bold text-primary uppercase tracking-widest mb-4 flex items-center gap-2">
+              <div className="w-1.5 h-1.5 rounded-full bg-primary print:bg-primary"></div>
+              Bank Details for RTGS/NEFT
+            </h4>
+            <div className="grid grid-cols-[90px_1fr] gap-y-2.5 text-xs sm:text-sm">
+              <div className="text-slate-500 font-medium">A/C Name:</div>
+              <div className="font-bold text-slate-900">{invoice.accountHolderName || '—'}</div>
+              
+              <div className="text-slate-500 font-medium">A/C Number:</div>
+              <div className="font-mono font-bold text-slate-900">{invoice.accountNumber || '—'}</div>
+              
+              <div className="text-slate-500 font-medium">IFSC Code:</div>
+              <div className="font-mono font-bold text-slate-900">{invoice.ifsc || '—'}</div>
+              
+              <div className="text-slate-500 font-medium">Bank Name:</div>
+              <div className="font-bold text-slate-900">{invoice.bankName || '—'}</div>
             </div>
           </div>
 
-          <div className="text-center w-64 shrink-0">
-            <p className="mb-14 font-sans font-bold tracking-widest text-[11px] uppercase text-slate-500">THANKING YOU</p>
-            <div className="border-t-2 border-slate-900 pt-2">
-              <p className="font-bold text-slate-900 text-base" data-testid="text-signature">
+          <div className="w-full sm:w-64 text-center">
+            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-16">Thanking You</p>
+            <div className="border-t border-slate-300 pt-3 px-4 mx-auto w-4/5 sm:w-full">
+              <p className="font-serif font-bold text-slate-900 text-base sm:text-lg leading-tight" data-testid="text-signature">
                 {invoice.ownerName || 'OWNER NAME'}
               </p>
-              <p className="text-[10px] font-sans font-bold text-slate-500 mt-1 uppercase tracking-widest">Signature of Owner</p>
+              <p className="text-[10px] font-bold text-slate-500 mt-1.5 uppercase tracking-widest">Signature of Owner</p>
             </div>
           </div>
+          
         </div>
 
       </div>
     </article>
+  );
+}
+
+function TableRow({ 
+  sl, part, val, testId, isTotal 
+}: { 
+  sl: string; part: string; val?: string; testId?: string; isTotal?: boolean;
+}) {
+  return (
+    <tr className={`hover:bg-slate-50 transition-colors ${isTotal ? 'bg-slate-50/50 print:bg-slate-50/50' : ''}`}>
+      <td className="py-2.5 px-2 text-slate-400 font-mono text-[11px] sm:text-xs">{sl}</td>
+      <td className={`py-2.5 px-2 text-[11px] sm:text-xs uppercase tracking-wide ${isTotal ? 'font-bold text-primary' : 'font-medium text-slate-700'}`}>
+        {part}
+      </td>
+      <td 
+        className={`py-2.5 px-2 text-right font-mono text-[11px] sm:text-xs ${isTotal ? 'font-bold text-primary' : 'font-semibold text-slate-900'}`} 
+        data-testid={testId}
+      >
+        {val || '—'}
+      </td>
+    </tr>
   );
 }

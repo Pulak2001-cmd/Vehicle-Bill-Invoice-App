@@ -50,28 +50,28 @@
     --popover: 0 0% 100%;
     --popover-foreground: 222 47% 11%;
 
-    /* Official Transport Navy - Authority, Precision */
-    --primary: 215 40% 18%;
+    /* Deep Transport Indigo - Authority, Precision */
+    --primary: 226 57% 21%;
     --primary-foreground: 210 20% 98%;
 
-    --secondary: 214 32% 91%;
-    --secondary-foreground: 215 40% 18%;
+    --secondary: 210 40% 96%;
+    --secondary-foreground: 226 57% 21%;
 
     --muted: 214 20% 93%;
     --muted-foreground: 215 16% 47%;
 
     /* Transport Amber / Gold - Warning, Attention */
     --accent: 43 96% 56%;
-    --accent-foreground: 215 40% 18%;
+    --accent-foreground: 226 57% 21%;
 
     --destructive: 0 84% 60%;
     --destructive-foreground: 210 20% 98%;
 
     --border: 214 20% 88%;
     --input: 214 20% 88%;
-    --ring: 215 40% 18%;
+    --ring: 226 57% 21%;
 
-    --radius: 0.375rem; /* Sharper edges for a bureaucratic feel */
+    --radius: 0.5rem; /* Smoother modern edges */
   }
 
   .dark {
@@ -85,7 +85,7 @@
     --popover-foreground: 210 20% 98%;
 
     --primary: 210 20% 98%;
-    --primary-foreground: 215 40% 18%;
+    --primary-foreground: 226 57% 21%;
 
     --secondary: 215 28% 22%;
     --secondary-foreground: 210 20% 98%;
