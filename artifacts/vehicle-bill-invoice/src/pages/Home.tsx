@@ -152,13 +152,15 @@ export default function Home() {
               <p className="text-sm text-slate-500 mt-1">Edit the details below. The paper updates instantly.</p>
             </div>
             <button 
-              className="p-2 text-slate-400 hover:text-primary hover:bg-blue-50 rounded-md transition-colors border border-slate-200 bg-white shadow-sm" 
+              type="button"
+              className="inline-flex items-center gap-2 px-3.5 py-2 text-sm font-semibold text-primary hover:text-white hover:bg-primary rounded-md transition-colors border border-primary/20 bg-white shadow-sm" 
               data-testid="button-new-invoice" 
               onClick={startNew} 
-              aria-label="Start new invoice"
-              title="Start a new blank bill"
+              aria-label="Create a new fresh bill"
+              title="Clear the current form and create a fresh bill"
             >
               <FilePlus2 size={18} />
+              <span>Create New Bill</span>
             </button>
           </div>
 
