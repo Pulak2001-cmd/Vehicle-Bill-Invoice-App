@@ -1,6 +1,7 @@
 import { InvoiceInput } from '@workspace/api-client-react';
 import logoUrl from '@/assets/am-logo.png';
 import watermarkUrl from '@/assets/am-watermark.png';
+import signatureUrl from '@/assets/am-signature.png';
 import { money, numberValue } from '@/lib/utils';
 
 const isArindam = (n?: string) => /^arindam\s+mondal$/i.test(n?.trim() ?? '');
@@ -156,7 +157,17 @@ export function InvoicePreview({
           </div>
 
           <div className="w-full sm:w-64 text-center">
-            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-16">Thanking You</p>
+            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Thanking You</p>
+            <div className="h-16 flex items-center justify-center">
+              {branded && (
+                <img
+                  src={signatureUrl}
+                  alt="Arindam Mondal's signature"
+                  className="h-14 max-w-full object-contain"
+                  data-testid="image-owner-signature"
+                />
+              )}
+            </div>
             <div className="border-t border-slate-300 pt-3 px-4 mx-auto w-4/5 sm:w-full">
               <p className="font-serif font-bold text-slate-900 text-base sm:text-lg leading-tight" data-testid="text-signature">
                 {invoice.ownerName || 'OWNER NAME'}

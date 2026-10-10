@@ -2,6 +2,7 @@ import { jsPDF } from 'jspdf';
 import type { InvoiceInput } from '@workspace/api-client-react';
 import logoUrl from '@/assets/am-logo.png';
 import watermarkUrl from '@/assets/am-watermark.png';
+import signatureUrl from '@/assets/am-signature.png';
 import { calculateInvoice, numberValue } from '@/lib/utils';
 
 const formatMoney = (value: number) =>
@@ -298,6 +299,18 @@ export async function generatePDF(
   pdf.setFont('helvetica', 'bold');
   pdf.setFontSize(7);
   pdf.text('THANKING YOU', pageWidth - margin - 25, footerY + 3, { align: 'center' });
+
+  if (branded) {
+    const signature = await toDataUrl(signatureUrl);
+    const signatureWidth = 26;
+    pdf.addImage(
+      signature, 'PNG',
+      pageWidth - margin - 25 - signatureWidth / 2,
+      footerY + 4,
+      signatureWidth, signatureWidth * 310 / 640,
+      undefined, 'FAST',
+    );
+  }
 
   pdf.setDrawColor(...slate300);
   pdf.line(pageWidth - margin - 45, footerY + 18, pageWidth - margin - 5, footerY + 18);
