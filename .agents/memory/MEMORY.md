@@ -1,0 +1,1 @@
+- [Invoice letterhead scope](invoice-letterhead-scope.md) — fixed supplied artwork is distinct from reusable logo upload; editable details take precedence over image text.

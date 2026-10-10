@@ -1,5 +1,9 @@
 import { InvoiceInput } from '@workspace/api-client-react';
+import logoUrl from '@/assets/am-logo.png';
+import watermarkUrl from '@/assets/am-watermark.png';
 import { money, numberValue } from '@/lib/utils';
+
+const isArindam = (n?: string) => /^arindam\s+mondal$/i.test(n?.trim() ?? '');
 
 export function InvoicePreview({ 
   invoice, 
@@ -10,6 +14,7 @@ export function InvoicePreview({
   calculations: any,
   id?: string
 }) {
+  const branded = isArindam(invoice.ownerName);
   return (
     <article 
       id={id}
@@ -17,22 +22,32 @@ export function InvoicePreview({
       style={{ minHeight: '297mm' }}
       data-testid={id}
     >
-      <div className="h-2 sm:h-3 w-full bg-primary print:bg-primary"></div>
+      {branded && (
+        <img src={watermarkUrl} alt="" aria-hidden="true" className="pointer-events-none absolute left-1/2 top-[38%] w-[70%] -translate-x-1/2 select-none" />
+      )}
       
-      <div className="p-8 sm:p-12 print:p-10 mx-auto box-border flex flex-col h-full bg-white">
+      <div className="relative p-6 sm:p-10 print:p-8 mx-auto box-border flex flex-col h-full">
         
         {/* Header Section */}
-        <div className="flex flex-col sm:flex-row justify-between items-start mb-8 gap-6">
-          <div className="max-w-md">
-            <h1 className="font-serif text-3xl sm:text-4xl font-extrabold text-slate-900 uppercase tracking-tight leading-none mb-3" data-testid="text-owner-name">
-              {invoice.ownerName || 'OWNER NAME'}
-            </h1>
-            <p className="text-sm text-slate-600 whitespace-pre-line leading-relaxed" data-testid="text-owner-address">
-              {invoice.ownerAddress || 'Owner Address'}
+        <div className="mb-5 text-center">
+          {branded && <img src={logoUrl} alt="AM logo" className="mx-auto h-16 sm:h-20 w-auto mb-1" />}
+          <h1 className={`font-serif font-extrabold uppercase text-primary leading-none ${branded ? 'text-2xl sm:text-4xl tracking-wide' : 'text-2xl sm:text-3xl text-left'}`} data-testid="text-owner-name">
+            {invoice.ownerName || 'OWNER NAME'}
+          </h1>
+          {branded && (
+            <p className="mt-2 text-[9px] sm:text-[11px] font-bold tracking-[0.25em] uppercase" style={{ color: '#b08926' }}>
+              Govt Contractor | General Order Supplier
             </p>
-          </div>
-          
-          <div className="flex flex-col gap-1.5 text-sm w-full sm:w-auto">
+          )}
+          <div className="mt-3 h-[3px] bg-primary" />
+          <div className="mt-[2px] h-px" style={{ backgroundColor: '#b08926' }} />
+        </div>
+
+        <div className="flex flex-col sm:flex-row justify-between items-start mb-5 gap-4">
+          <p className="text-sm text-slate-600 whitespace-pre-line leading-relaxed max-w-md text-left" data-testid="text-owner-address">
+            {invoice.ownerAddress || 'Owner Address'}
+          </p>
+          <div className="flex flex-col gap-1 text-sm w-full sm:w-auto">
             <div className="flex justify-between sm:justify-end gap-4">
               <span className="text-slate-400 font-bold tracking-widest text-[10px] uppercase mt-0.5">PAN</span>
               <span className="font-mono font-bold text-slate-900">{invoice.pan || '—'}</span>
@@ -41,7 +56,7 @@ export function InvoicePreview({
               <span className="text-slate-400 font-bold tracking-widest text-[10px] uppercase mt-0.5">MOB</span>
               <span className="font-mono font-bold text-slate-900">{invoice.mobile || '—'}</span>
             </div>
-            <div className="flex justify-between sm:justify-end gap-4 mt-2">
+            <div className="flex justify-between sm:justify-end gap-4 mt-1">
               <span className="text-slate-400 font-bold tracking-widest text-[10px] uppercase mt-0.5">REF</span>
               <span className="font-mono font-bold text-slate-900" data-testid="text-reference">{invoice.reference || '—'}</span>
             </div>
@@ -81,9 +96,9 @@ export function InvoicePreview({
           <table className="w-full text-sm border-collapse">
             <thead>
               <tr>
-                <th className="py-2.5 px-2 text-left font-bold text-primary tracking-widest text-[10px] uppercase w-10 border-b-2 border-primary">#</th>
-                <th className="py-2.5 px-2 text-left font-bold text-primary tracking-widest text-[10px] uppercase border-b-2 border-primary">Particulars</th>
-                <th className="py-2.5 px-2 text-right font-bold text-primary tracking-widest text-[10px] uppercase border-b-2 border-primary">Details / Amount</th>
+                <th className="py-1.5 px-2 text-left font-bold text-primary tracking-widest text-[10px] uppercase w-10 border-b-2 border-primary">#</th>
+                <th className="py-1.5 px-2 text-left font-bold text-primary tracking-widest text-[10px] uppercase border-b-2 border-primary">Particulars</th>
+                <th className="py-1.5 px-2 text-right font-bold text-primary tracking-widest text-[10px] uppercase border-b-2 border-primary">Details / Amount</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 border-b border-slate-200">
@@ -164,12 +179,12 @@ function TableRow({
 }) {
   return (
     <tr className={`hover:bg-slate-50 transition-colors ${isTotal ? 'bg-slate-50/50 print:bg-slate-50/50' : ''}`}>
-      <td className="py-2.5 px-2 text-slate-400 font-mono text-[11px] sm:text-xs">{sl}</td>
-      <td className={`py-2.5 px-2 text-[11px] sm:text-xs uppercase tracking-wide ${isTotal ? 'font-bold text-primary' : 'font-medium text-slate-700'}`}>
+      <td className="py-1.5 px-2 text-slate-400 font-mono text-[11px] sm:text-xs">{sl}</td>
+      <td className={`py-1.5 px-2 text-[11px] sm:text-xs uppercase tracking-wide ${isTotal ? 'font-bold text-primary' : 'font-medium text-slate-700'}`}>
         {part}
       </td>
       <td 
-        className={`py-2.5 px-2 text-right font-mono text-[11px] sm:text-xs ${isTotal ? 'font-bold text-primary' : 'font-semibold text-slate-900'}`} 
+        className={`py-1.5 px-2 text-right font-mono text-[11px] sm:text-xs ${isTotal ? 'font-bold text-primary' : 'font-semibold text-slate-900'}`} 
         data-testid={testId}
       >
         {val || '—'}

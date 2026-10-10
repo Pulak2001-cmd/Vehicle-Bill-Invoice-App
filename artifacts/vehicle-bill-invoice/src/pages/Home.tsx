@@ -28,8 +28,26 @@ export default function Home() {
       const draft = sessionStorage.getItem("current-draft-invoice");
       if (draft) {
         const parsed = JSON.parse(draft);
-        if (!parsed.id && parsed.pan === "9593320387") {
-          parsed.pan = blankInvoice.pan;
+        if (!parsed.id) {
+          // Update only previous template defaults, never saved bills or custom values.
+          if (parsed.ownerName?.trim().toUpperCase() === "SURAJIT GUHA") {
+            parsed.ownerName = blankInvoice.ownerName;
+          }
+          if (parsed.vehicleOwner?.trim().toUpperCase() === "SURAJIT GUHA") {
+            parsed.vehicleOwner = blankInvoice.vehicleOwner;
+          }
+          if (["9593320387", "AKLPG8900C"].includes(parsed.pan)) {
+            parsed.pan = blankInvoice.pan;
+          }
+          if (parsed.mobile === "8777784402") {
+            parsed.mobile = blankInvoice.mobile;
+          }
+          if ([
+            "C-3 Chhay Navi, Saltlake, sec-iv kol-700105 West Bengal",
+            "C-3Chhay Navi, Saltlake, sec-iv kol-700105 West Bengal",
+          ].includes(parsed.ownerAddress)) {
+            parsed.ownerAddress = blankInvoice.ownerAddress;
+          }
         }
         return parsed;
       }

@@ -1,5 +1,7 @@
-import jsPDF from 'jspdf';
+import { jsPDF } from 'jspdf';
 import type { InvoiceInput } from '@workspace/api-client-react';
+import logoUrl from '@/assets/am-logo.png';
+import watermarkUrl from '@/assets/am-watermark.png';
 import { calculateInvoice, numberValue } from '@/lib/utils';
 
 const formatMoney = (value: number) =>
@@ -7,6 +9,21 @@ const formatMoney = (value: number) =>
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   })}`;
+
+const isArindam = (name: string | undefined) => /^arindam\s+mondal$/i.test(name?.trim() ?? '');
+
+const toDataUrl = async (url: string) => {
+  if (url.startsWith('data:')) return url;
+  const response = await fetch(url);
+  if (!response.ok) throw new Error('Unable to load invoice letterhead artwork.');
+  const blob = await response.blob();
+  return new Promise<string>((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = () => resolve(r.result as string);
+    r.onerror = reject;
+    r.readAsDataURL(blob);
+  });
+};
 
 const valueOrDash = (value: string | undefined) => value?.trim() || '—';
 
@@ -42,15 +59,46 @@ export async function generatePDF(
     author: valueOrDash(invoice.ownerName),
   });
 
-  // Top band
-  pdf.setFillColor(...primary);
-  pdf.rect(0, 0, pageWidth, 4, 'F');
+  const gold: [number, number, number] = [176, 137, 38];
+  const branded = isArindam(invoice.ownerName);
+  const rightX = pageWidth - margin;
+  const labelX = rightX - 35;
+  let infoTop: number;
 
-  // Header Left (Owner)
-  pdf.setTextColor(...slate900);
-  pdf.setFont('times', 'bold');
-  pdf.setFontSize(22);
-  pdf.text(valueOrDash(invoice.ownerName).toUpperCase(), margin, 20);
+  if (branded) {
+    const [logo, mark] = await Promise.all([toDataUrl(logoUrl), toDataUrl(watermarkUrl)]);
+    pdf.addImage(mark, 'PNG', (pageWidth - 120) / 2, 105, 120, 120 * 0.97, undefined, 'FAST');
+    pdf.addImage(logo, 'PNG', (pageWidth - 18) / 2, 4, 18, 18 * 0.97, undefined, 'FAST');
+    pdf.setTextColor(...primary);
+    pdf.setFont('times', 'bold');
+    pdf.setFontSize(20);
+    pdf.text(valueOrDash(invoice.ownerName).toUpperCase(), pageWidth / 2, 28.5, { align: 'center', charSpace: 0.6 });
+    pdf.setTextColor(...gold);
+    pdf.setFont('helvetica', 'bold');
+    pdf.setFontSize(7);
+    pdf.text('GOVT CONTRACTOR  |  GENERAL ORDER SUPPLIER', pageWidth / 2, 33, { align: 'center', charSpace: 0.8 });
+    pdf.setDrawColor(...primary);
+    pdf.setLineWidth(0.6);
+    pdf.line(margin, 36, rightX, 36);
+    pdf.setDrawColor(...gold);
+    pdf.setLineWidth(0.3);
+    pdf.line(margin, 37.2, rightX, 37.2);
+    infoTop = 43;
+  } else {
+    pdf.setFillColor(...primary);
+    pdf.rect(0, 0, pageWidth, 3, 'F');
+    pdf.setTextColor(...slate900);
+    pdf.setFont('times', 'bold');
+    pdf.setFontSize(20);
+    pdf.text(valueOrDash(invoice.ownerName).toUpperCase(), margin, 16);
+    pdf.setDrawColor(...primary);
+    pdf.setLineWidth(0.6);
+    pdf.line(margin, 30, rightX, 30);
+    pdf.setDrawColor(...gold);
+    pdf.setLineWidth(0.3);
+    pdf.line(margin, 31.2, rightX, 31.2);
+    infoTop = 37;
+  }
 
   pdf.setTextColor(...slate500);
   pdf.setFont('helvetica', 'normal');
@@ -58,44 +106,33 @@ export async function generatePDF(
   const ownerAddress = pdf
     .splitTextToSize(valueOrDash(invoice.ownerAddress), 95)
     .slice(0, 3);
-  pdf.text(ownerAddress, margin, 26);
-
-  // Header Right (Meta)
-  const rightX = pageWidth - margin;
-  const labelX = rightX - 35;
+  pdf.text(ownerAddress, margin, infoTop);
 
   const drawMeta = (label: string, value: string, yPos: number) => {
     pdf.setTextColor(...slate400);
     pdf.setFont('helvetica', 'bold');
     pdf.setFontSize(7.5);
     pdf.text(label, labelX, yPos);
-    
     pdf.setTextColor(...slate900);
     pdf.text(value, rightX, yPos, { align: 'right' });
   };
+  drawMeta('PAN', valueOrDash(invoice.pan), infoTop);
+  drawMeta('MOB', valueOrDash(invoice.mobile), infoTop + 4.5);
+  drawMeta('REF', valueOrDash(invoice.reference), infoTop + 9.5);
+  drawMeta('DATE', valueOrDash(invoice.date), infoTop + 14);
 
-  drawMeta('PAN', valueOrDash(invoice.pan), 18);
-  drawMeta('MOB', valueOrDash(invoice.mobile), 23);
-  drawMeta('REF', valueOrDash(invoice.reference), 30);
-  drawMeta('DATE', valueOrDash(invoice.date), 35);
-
-  // Document Title
-  const titleY = Math.max(34, 26 + ownerAddress.length * 4) + 10;
-
+  const titleY = Math.max(infoTop + 14, infoTop + (ownerAddress.length - 1) * 4) + 10;
   pdf.setDrawColor(...slate200);
   pdf.setLineWidth(0.3);
   pdf.line(margin, titleY - 1.5, pageWidth / 2 - 22, titleY - 1.5);
   pdf.line(pageWidth / 2 + 22, titleY - 1.5, pageWidth - margin, titleY - 1.5);
-
   pdf.setTextColor(...primary);
   pdf.setFont('times', 'bold');
   pdf.setFontSize(15);
   pdf.text('VEHICLE BILL', pageWidth / 2, titleY, { align: 'center' });
 
-  // Bill To & Subject Block
-  const blockY = titleY + 8;
+  const blockY = titleY + 6;
   const halfWidth = (contentWidth - 10) / 2;
-
   const recipientLines = pdf
     .splitTextToSize(valueOrDash(invoice.recipient), halfWidth - 10)
     .slice(0, 5);
@@ -103,7 +140,6 @@ export async function generatePDF(
   const subjectLines = pdf
     .splitTextToSize(subjectText, halfWidth - 15)
     .slice(0, 5);
-
   const leftH = recipientLines.length * 4 + 14;
   const rightH = subjectLines.length * 4 + 14;
   const blockH = Math.max(leftH, rightH, 24);
@@ -111,33 +147,25 @@ export async function generatePDF(
   pdf.setFillColor(...slate50);
   pdf.setDrawColor(...slate200);
   pdf.roundedRect(margin, blockY, contentWidth, blockH, 2, 2, 'FD');
-
-  // Left side
   pdf.setTextColor(...slate400);
   pdf.setFont('helvetica', 'bold');
   pdf.setFontSize(7);
   pdf.text('BILL TO', margin + 5, blockY + 6);
-
   pdf.setTextColor(...slate900);
   pdf.setFontSize(8.5);
   pdf.text(recipientLines, margin + 5, blockY + 11);
-
-  // Divider
   pdf.setDrawColor(...slate200);
   pdf.line(margin + halfWidth + 5, blockY + 4, margin + halfWidth + 5, blockY + blockH - 4);
-
-  // Right side
   pdf.setTextColor(...slate400);
   pdf.setFontSize(7);
   pdf.text('SUBJECT', margin + halfWidth + 10, blockY + 6);
-
   pdf.setTextColor(...slate700);
   pdf.setFont('helvetica', 'normal');
   pdf.setFontSize(8.5);
   pdf.text(subjectLines, margin + halfWidth + 10, blockY + 11);
 
   // Table
-  let y = blockY + blockH + 8;
+  let y = blockY + blockH + 6;
 
   pdf.setDrawColor(...primary);
   pdf.setLineWidth(0.5);
@@ -174,7 +202,7 @@ export async function generatePDF(
     { sl: '14', part: 'Total amount of engine oil', val: formatMoney(calculations.oilAmount), bold: true, isTotal: true },
   ];
 
-  const rowHeight = 6.5;
+  const rowHeight = 6.2;
   pdf.setLineWidth(0.1);
 
   rows.forEach((row, i) => {
@@ -229,7 +257,7 @@ export async function generatePDF(
   pdf.text('YOU ARE REQUESTED TO MAKE PAYMENT SHORTLY.', margin + 4, y - 0.5);
 
   // Footer / Bank details
-  const footerY = Math.max(y + 8, 250);
+  const footerY = Math.max(y + 6, 252);
 
   const bankBoxW = 85;
   pdf.setDrawColor(...slate200);

@@ -41,15 +41,15 @@ export function calculateInvoice(invoice: Partial<InvoiceInput>) {
 }
 
 export const blankInvoice: InvoiceInput = {
-  ownerName: 'SURAJIT GUHA',
-  ownerAddress: 'C-3 Chhay Navi, Saltlake, sec-iv kol-700105 West Bengal',
-  pan: 'AKLPG8900C',
-  mobile: '8777784402',
+  ownerName: 'Arindam Mondal',
+  ownerAddress: 'SUJAPUR, BACHRA, SAKTIPUR, MURSHIDABAD, 742163',
+  pan: 'BCPPM0790M',
+  mobile: '9748408651',
   reference: '',
   date: '',
   recipient: 'THE JOINT SECRETARY\nCHIEF MINISTER’S OFFICE\nESTABLISHMENT CELL,\nNABANNA, HOWRAH-711102.',
   vehicleNo: 'WB 39H-8864',
-  vehicleOwner: 'SURAJIT GUHA',
+  vehicleOwner: 'Arindam Mondal',
   month: 'JULY 2026',
   hiringCharge: '',
   daysInMonth: '31',
