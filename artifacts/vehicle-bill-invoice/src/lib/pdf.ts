@@ -170,10 +170,12 @@ export async function generatePDF(
 
   pdf.setDrawColor(...primary);
   pdf.setLineWidth(0.5);
+  pdf.setFillColor(...primary);
+  pdf.rect(margin, y, contentWidth, 8, 'F');
   pdf.line(margin, y, pageWidth - margin, y);
   y += 5.5;
 
-  pdf.setTextColor(...primary);
+  pdf.setTextColor(255, 255, 255);
   pdf.setFont('helvetica', 'bold');
   pdf.setFontSize(7);
   const slWidth = 10;
@@ -191,24 +193,25 @@ export async function generatePDF(
     { sl: '02', part: 'Name of the vehicle owner', val: valueOrDash(invoice.vehicleOwner) },
     { sl: '03', part: 'Hiring charge (Rs)', val: invoice.hiringCharge ? formatMoney(numberValue(invoice.hiringCharge)) : '—' },
     { sl: '04', part: 'Days in the month', val: valueOrDash(invoice.daysInMonth) },
-    { sl: '05', part: 'Over time hours', val: valueOrDash(invoice.overTimeHours) },
-    { sl: '06', part: 'Over time rate', val: invoice.overTimeRate ? formatMoney(numberValue(invoice.overTimeRate)) : '—' },
-    { sl: '07', part: 'Total Over Time Amount', val: formatMoney(calculations.overTimeAmount), bold: true, isTotal: true },
-    { sl: '08', part: 'Total run during the month', val: invoice.totalKm ? `${numberValue(invoice.totalKm).toLocaleString('en-IN')} KM` : '—' },
-    { sl: '09', part: `Total fuel consumed @ ${invoice.fuelConsumption || '10'} KMS/LTR`, val: `${calculations.fuelConsumed.toFixed(2)} LTR` },
-    { sl: '10', part: 'Fuel consumed', val: `${calculations.fuelConsumed.toFixed(2)} LTR` },
-    { sl: '11', part: 'Rate of fuel (Rs)', val: invoice.fuelRate ? formatMoney(numberValue(invoice.fuelRate)) : '—' },
-    { sl: '12', part: 'Price of consumed fuel', val: formatMoney(calculations.fuelPrice), bold: true, isTotal: true },
-    { sl: '13', part: 'Total engine oil consumed', val: `${numberValue(invoice.engineOilConsumed).toFixed(2)} LTR` },
-    { sl: '14', part: 'Total amount of engine oil', val: formatMoney(calculations.oilAmount), bold: true, isTotal: true },
+    { sl: '05', part: 'Monthly hiring amount (charge x days)', val: formatMoney(calculations.hiringAmount), bold: true, isTotal: true },
+    { sl: '06', part: 'Over time hours', val: valueOrDash(invoice.overTimeHours) },
+    { sl: '07', part: 'Over time rate', val: invoice.overTimeRate ? formatMoney(numberValue(invoice.overTimeRate)) : '—' },
+    { sl: '08', part: 'Total Over Time Amount', val: formatMoney(calculations.overTimeAmount), bold: true, isTotal: true },
+    { sl: '09', part: 'Total run during the month', val: invoice.totalKm ? `${numberValue(invoice.totalKm).toLocaleString('en-IN')} KM` : '—' },
+    { sl: '10', part: `Total fuel consumed @ ${invoice.fuelConsumption || '10'} KMS/LTR`, val: `${calculations.fuelConsumed.toFixed(2)} LTR` },
+    { sl: '11', part: 'Fuel consumed', val: `${calculations.fuelConsumed.toFixed(2)} LTR` },
+    { sl: '12', part: 'Rate of fuel (Rs)', val: invoice.fuelRate ? formatMoney(numberValue(invoice.fuelRate)) : '—' },
+    { sl: '13', part: 'Price of consumed fuel', val: formatMoney(calculations.fuelPrice), bold: true, isTotal: true },
+    { sl: '14', part: 'Total engine oil consumed', val: `${numberValue(invoice.engineOilConsumed).toFixed(2)} LTR` },
+    { sl: '15', part: 'Total amount of engine oil', val: formatMoney(calculations.oilAmount), bold: true, isTotal: true },
   ];
 
-  const rowHeight = 6.2;
+  const rowHeight = 6;
   pdf.setLineWidth(0.1);
 
   rows.forEach((row, i) => {
     if (row.isTotal) {
-      pdf.setFillColor(...slate50);
+      pdf.setFillColor(252, 248, 235);
       pdf.rect(margin, y, contentWidth, rowHeight, 'F');
     }
 
@@ -240,6 +243,9 @@ export async function generatePDF(
   y += 1;
   pdf.setFillColor(...primary);
   pdf.rect(margin, y, contentWidth, 10, 'F');
+  pdf.setDrawColor(...gold);
+  pdf.setLineWidth(0.5);
+  pdf.line(margin, y, pageWidth - margin, y);
   pdf.setTextColor(255, 255, 255);
   pdf.setFont('helvetica', 'bold');
   pdf.setFontSize(8.5);
@@ -324,6 +330,10 @@ export async function generatePDF(
   pdf.setFont('helvetica', 'bold');
   pdf.setFontSize(6.5);
   pdf.text('SIGNATURE OF OWNER', pageWidth - margin - 25, footerY + 25, { align: 'center' });
+
+  pdf.setDrawColor(...gold);
+  pdf.setLineWidth(0.3);
+  pdf.line(margin, 284, rightX, 284);
 
   pdf.save(`${filename}.pdf`);
 }

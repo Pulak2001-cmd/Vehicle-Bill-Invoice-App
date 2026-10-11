@@ -19,15 +19,14 @@ export function InvoicePreview({
   return (
     <article 
       id={id}
-      className="bg-white mx-auto relative overflow-hidden text-slate-900 w-full max-w-[800px] shadow-2xl print:shadow-none print:m-0 print:p-0 print:border-none print:block font-sans"
-      style={{ minHeight: '297mm' }}
+      className="bg-white mx-auto relative overflow-hidden text-slate-900 invoice-sheet w-full max-w-[794px] sm:aspect-[210/297] shadow-2xl print:shadow-none print:m-0 print:p-0 print:border-none print:block font-sans"
       data-testid={id}
     >
       {branded && (
         <img src={watermarkUrl} alt="" aria-hidden="true" className="pointer-events-none absolute left-1/2 top-[38%] w-[70%] -translate-x-1/2 select-none" />
       )}
       
-      <div className="relative p-6 sm:p-10 print:p-8 mx-auto box-border flex flex-col h-full">
+      <div className="relative p-6 sm:p-10 print:p-0 mx-auto box-border flex flex-col h-full">
         
         {/* Header Section */}
         <div className="mb-5 text-center">
@@ -95,11 +94,11 @@ export function InvoicePreview({
         {/* Particulars Table */}
         <div className="mb-6 print:break-inside-avoid">
           <table className="w-full text-sm border-collapse">
-            <thead>
+            <thead className="bg-primary text-white">
               <tr>
-                <th className="py-1.5 px-2 text-left font-bold text-primary tracking-widest text-[10px] uppercase w-10 border-b-2 border-primary">#</th>
-                <th className="py-1.5 px-2 text-left font-bold text-primary tracking-widest text-[10px] uppercase border-b-2 border-primary">Particulars</th>
-                <th className="py-1.5 px-2 text-right font-bold text-primary tracking-widest text-[10px] uppercase border-b-2 border-primary">Details / Amount</th>
+                <th className="py-2 px-2 text-left font-bold tracking-widest text-[10px] uppercase w-10">#</th>
+                <th className="py-2 px-2 text-left font-bold tracking-widest text-[10px] uppercase">Particulars</th>
+                <th className="py-2 px-2 text-right font-bold tracking-widest text-[10px] uppercase">Details / Amount</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 border-b border-slate-200">
@@ -107,20 +106,21 @@ export function InvoicePreview({
               <TableRow sl="02" part="Name of the vehicle owner" val={invoice.vehicleOwner} testId="text-vehicle-owner" />
               <TableRow sl="03" part="Hiring charge (Rs)" val={invoice.hiringCharge ? money(numberValue(invoice.hiringCharge)) : undefined} testId="text-hiring-charge" />
               <TableRow sl="04" part="Days in the month" val={invoice.daysInMonth} testId="text-days-in-month" />
-              <TableRow sl="05" part="Over time hours" val={invoice.overTimeHours} testId="text-over-time-hours" />
-              <TableRow sl="06" part="Over time rate" val={invoice.overTimeRate ? money(numberValue(invoice.overTimeRate)) : undefined} testId="text-over-time-rate" />
-              <TableRow sl="07" part="Total Over Time Amount" val={calculations.overTimeAmount ? money(calculations.overTimeAmount) : undefined} testId="text-over-time-amount" isTotal />
-              <TableRow sl="08" part="Total run during the month" val={invoice.totalKm ? `${numberValue(invoice.totalKm).toLocaleString('en-IN')} KM` : undefined} testId="text-total-km" />
-              <TableRow sl="09" part={`Total fuel consumed @ ${invoice.fuelConsumption || '10'} KMS/LTR`} val={calculations.fuelConsumed ? `${calculations.fuelConsumed.toFixed(2)} LTR` : undefined} testId="text-fuel-consumed" />
-              <TableRow sl="10" part="Fuel consumed" val={calculations.fuelConsumed ? `${calculations.fuelConsumed.toFixed(2)} LTR` : undefined} />
-              <TableRow sl="11" part="Rate of fuel (Rs)" val={invoice.fuelRate ? money(numberValue(invoice.fuelRate)) : undefined} testId="text-fuel-rate" />
-              <TableRow sl="12" part="Price of consumed fuel" val={calculations.fuelPrice ? money(calculations.fuelPrice) : undefined} testId="text-fuel-price" isTotal />
-              <TableRow sl="13" part="Total engine oil consumed" val={invoice.engineOilConsumed ? `${numberValue(invoice.engineOilConsumed).toFixed(2)} LTR` : undefined} testId="text-engine-oil" />
-              <TableRow sl="14" part="Total amount of engine oil" val={calculations.oilAmount ? money(calculations.oilAmount) : undefined} testId="text-engine-oil-amount" isTotal />
+              <TableRow sl="05" part="Monthly hiring amount (charge x days)" val={money(calculations.hiringAmount)} testId="text-hiring-amount" isTotal />
+              <TableRow sl="06" part="Over time hours" val={invoice.overTimeHours} testId="text-over-time-hours" />
+              <TableRow sl="07" part="Over time rate" val={invoice.overTimeRate ? money(numberValue(invoice.overTimeRate)) : undefined} testId="text-over-time-rate" />
+              <TableRow sl="08" part="Total Over Time Amount" val={calculations.overTimeAmount ? money(calculations.overTimeAmount) : undefined} testId="text-over-time-amount" isTotal />
+              <TableRow sl="09" part="Total run during the month" val={invoice.totalKm ? `${numberValue(invoice.totalKm).toLocaleString('en-IN')} KM` : undefined} testId="text-total-km" />
+              <TableRow sl="10" part={`Total fuel consumed @ ${invoice.fuelConsumption || '10'} KMS/LTR`} val={calculations.fuelConsumed ? `${calculations.fuelConsumed.toFixed(2)} LTR` : undefined} testId="text-fuel-consumed" />
+              <TableRow sl="11" part="Fuel consumed" val={calculations.fuelConsumed ? `${calculations.fuelConsumed.toFixed(2)} LTR` : undefined} />
+              <TableRow sl="12" part="Rate of fuel (Rs)" val={invoice.fuelRate ? money(numberValue(invoice.fuelRate)) : undefined} testId="text-fuel-rate" />
+              <TableRow sl="13" part="Price of consumed fuel" val={calculations.fuelPrice ? money(calculations.fuelPrice) : undefined} testId="text-fuel-price" isTotal />
+              <TableRow sl="14" part="Total engine oil consumed" val={invoice.engineOilConsumed ? `${numberValue(invoice.engineOilConsumed).toFixed(2)} LTR` : undefined} testId="text-engine-oil" />
+              <TableRow sl="15" part="Total amount of engine oil" val={calculations.oilAmount ? money(calculations.oilAmount) : undefined} testId="text-engine-oil-amount" isTotal />
             </tbody>
           </table>
           
-          <div className="bg-primary text-white flex justify-between items-center px-4 py-3 print:bg-primary print:text-white print:border-none print:shadow-none shadow-sm rounded-b-sm mt-1">
+          <div className="bg-primary text-white flex justify-between items-center px-4 py-3 border-t-2 border-[#b08926] print:bg-primary print:text-white print:shadow-none shadow-sm rounded-b-sm mt-1">
             <div className="font-bold tracking-widest text-[10px] sm:text-xs uppercase">Net Amount Claim For The Month</div>
             <div className="font-mono font-bold text-lg sm:text-xl" data-testid="text-net-amount">{money(calculations.net)}</div>
           </div>
@@ -189,7 +189,7 @@ function TableRow({
   sl: string; part: string; val?: string; testId?: string; isTotal?: boolean;
 }) {
   return (
-    <tr className={`hover:bg-slate-50 transition-colors ${isTotal ? 'bg-slate-50/50 print:bg-slate-50/50' : ''}`}>
+    <tr className={`hover:bg-slate-50 transition-colors ${isTotal ? 'bg-[#fcf8eb] print:bg-[#fcf8eb]' : ''}`}>
       <td className="py-1.5 px-2 text-slate-400 font-mono text-[11px] sm:text-xs">{sl}</td>
       <td className={`py-1.5 px-2 text-[11px] sm:text-xs uppercase tracking-wide ${isTotal ? 'font-bold text-primary' : 'font-medium text-slate-700'}`}>
         {part}

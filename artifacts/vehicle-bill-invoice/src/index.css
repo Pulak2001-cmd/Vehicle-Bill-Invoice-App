@@ -116,6 +116,14 @@
       margin: 15mm;
     }
     
+    .invoice-sheet {
+      width: 100% !important;
+      max-width: none !important;
+      min-height: 0 !important;
+      aspect-ratio: auto !important;
+      break-inside: avoid;
+    }
+
     body {
       background: white !important;
       -webkit-print-color-adjust: exact;

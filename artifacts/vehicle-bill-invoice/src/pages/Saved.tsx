@@ -14,8 +14,21 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useRef, useState, useMemo, useEffect } from "react";
 import { calculateInvoice, money } from "@/lib/utils";
 import { PdfGenerator, PdfGeneratorHandle } from "@/components/PdfGenerator";
-import { format } from "date-fns";
 import { cn } from "@/lib/utils";
+
+const savedDateFormatter = new Intl.DateTimeFormat("en-IN", {
+  timeZone: "Asia/Kolkata",
+  day: "2-digit",
+  month: "short",
+  year: "numeric",
+});
+const savedTimeFormatter = new Intl.DateTimeFormat("en-IN", {
+  timeZone: "Asia/Kolkata",
+  hour: "2-digit",
+  minute: "2-digit",
+  second: "2-digit",
+  hour12: true,
+});
 
 export default function Saved() {
   const [, setLocation] = useLocation();
@@ -368,7 +381,7 @@ export default function Saved() {
                   onClick={() => handleSort('date')}
                 >
                   <div className="flex items-center">
-                    Saved Date <RenderSortIcon column="date" />
+                    Saved Date & Time (IST) <RenderSortIcon column="date" />
                   </div>
                 </th>
                 <th 
@@ -425,7 +438,12 @@ export default function Saved() {
                         </div>
                       </td>
                       <td className="px-4 py-3 text-slate-600 font-mono text-sm">
-                        {format(new Date(saved.createdAt), 'dd MMM yyyy')}
+                        <time dateTime={saved.createdAt} data-testid={`text-saved-at-${saved.id}`}>
+                          <span className="block">{savedDateFormatter.format(new Date(saved.createdAt))}</span>
+                          <span className="block text-xs text-slate-500 mt-0.5">
+                            {savedTimeFormatter.format(new Date(saved.createdAt))} IST
+                          </span>
+                        </time>
                       </td>
                       <td className="px-4 py-3 text-right">
                         <span 
