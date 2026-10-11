@@ -11,7 +11,7 @@ import { useQueryClient } from "@tanstack/react-query";
 
 import { blankInvoice, calculateInvoice, money } from "@/lib/utils";
 import { Field } from "@/components/Field";
-import { InvoicePreview } from "@/components/InvoicePreview";
+import { ResponsiveInvoicePreview } from "@/components/ResponsiveInvoicePreview";
 import { PdfGenerator, PdfGeneratorHandle } from "@/components/PdfGenerator";
 
 export default function Home() {
@@ -136,10 +136,10 @@ export default function Home() {
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 print:p-0 print:max-w-none">
       <PdfGenerator ref={pdfRef} />
       
-      <div className="flex items-center justify-between mb-8 print:hidden">
+      <div className="flex flex-wrap gap-3 items-center justify-between mb-5 print:hidden">
         <div>
           <span className="text-xs font-bold text-slate-600 uppercase tracking-widest bg-slate-200/70 px-2.5 py-1 rounded-sm">
-            Independent Owner / 01
+            Vehicle billing workspace
           </span>
         </div>
         <div 
@@ -151,20 +151,25 @@ export default function Home() {
         </div>
       </div>
 
-      <div className="mb-10 print:hidden">
-        <p className="text-sm font-bold text-primary tracking-wider uppercase mb-2">A credible bill, in minutes</p>
-        <h1 className="text-4xl sm:text-5xl font-bold font-serif text-slate-900 tracking-tight leading-tight mb-4">
-          Make the month <br/> <span className="text-primary">official.</span>
-        </h1>
-        <p className="text-slate-600 text-lg max-w-xl">
-          Turn hiring, distance, and fuel figures into a clean, formatted paper bill that is ready to hand over.
-        </p>
+      <div className="mb-7 rounded-2xl bg-gradient-to-r from-primary to-[#293966] border-l-4 border-[#b08926] p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-5 shadow-lg print:hidden">
+        <div>
+          <p className="text-[10px] font-bold text-[#ebd598] tracking-[0.2em] uppercase mb-2">Your monthly vehicle statement</p>
+          <h1 className="text-3xl sm:text-4xl font-bold font-serif text-white tracking-tight mb-2">
+            {invoice.id ? "Refine your bill." : "Create your bill."}
+          </h1>
+          <p className="text-white/75 text-sm max-w-lg leading-relaxed">Enter your details and charges. Review the finished A4 invoice as you go.</p>
+        </div>
+        <div className="rounded-xl border border-white/20 bg-white/10 px-5 py-4 sm:text-right shrink-0">
+          <p className="text-[10px] text-[#ebd598] uppercase tracking-widest font-bold mb-1">Amount claimed</p>
+          <p className="text-2xl font-mono font-semibold text-white">{money(calculations.net)}</p>
+          <p className="text-xs text-white/65 mt-1">{invoice.month || 'Billing period not set'}</p>
+        </div>
       </div>
 
       <div className="flex flex-col xl:flex-row gap-8 items-start">
         {/* Editor Form */}
-        <section className="flex-1 w-full bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden print:hidden" id="bill-form">
-          <div className="p-6 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
+        <section className="flex-1 min-w-0 w-full bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden print:hidden" id="bill-form">
+          <div className="p-5 sm:p-6 border-b border-slate-100 flex flex-wrap gap-4 justify-between items-center bg-[#fcfaf4]">
             <div>
               <h2 className="text-xl font-serif font-semibold text-slate-900">Bill details</h2>
               <p className="text-sm text-slate-500 mt-1">Edit the details below. The paper updates instantly.</p>
@@ -337,13 +342,24 @@ export default function Home() {
         </section>
 
         {/* Paper Preview */}
-        <section className="w-full xl:w-[580px] shrink-0 sticky top-24 print:w-full print:static" aria-label="Paper preview">
-          <div className="flex justify-between items-center mb-4 print:hidden px-1">
-            <h2 className="text-lg font-serif font-semibold text-slate-900">Live preview</h2>
-            <span className="text-xs font-mono font-bold text-slate-500 uppercase tracking-wider bg-slate-200/60 px-2 py-1 rounded">A4 Ready</span>
+        <section className="w-full min-w-0 xl:w-[600px] shrink-0 xl:sticky xl:top-24 print:w-full print:static" aria-label="Paper preview">
+          <div className="flex justify-between items-center mb-3 print:hidden px-1 gap-3">
+            <div>
+              <h2 className="text-lg font-serif font-semibold text-slate-900">Live preview</h2>
+              <p className="text-xs text-slate-500 mt-0.5">Scroll inside to review the full invoice.</p>
+            </div>
+            <span className="text-xs font-mono font-bold text-[#8a6a17] uppercase tracking-wider bg-[#fcf8eb] border border-[#e6d49b] px-2 py-1 rounded">A4 Ready</span>
           </div>
           
-          <InvoicePreview invoice={invoice} calculations={calculations} />
+          <div
+            className="invoice-preview-region min-w-0 max-h-[75dvh] xl:max-h-[calc(100dvh-11rem)] overflow-auto overscroll-contain rounded-xl border border-slate-300 bg-slate-200/60 p-2 sm:p-4 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            tabIndex={0}
+            role="region"
+            aria-label="Scrollable A4 invoice preview, includes bank details and signature"
+            data-testid="region-invoice-preview-scroll"
+          >
+            <ResponsiveInvoicePreview invoice={invoice} calculations={calculations} />
+          </div>
         </section>
       </div>
     </div>

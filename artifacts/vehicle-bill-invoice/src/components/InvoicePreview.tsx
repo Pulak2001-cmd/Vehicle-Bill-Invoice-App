@@ -19,19 +19,21 @@ export function InvoicePreview({
   return (
     <article 
       id={id}
-      className="bg-white mx-auto relative overflow-hidden text-slate-900 invoice-sheet w-full max-w-[794px] sm:aspect-[210/297] shadow-2xl print:shadow-none print:m-0 print:p-0 print:border-none print:block font-sans"
+      className="bg-white mx-auto relative text-slate-900 invoice-sheet w-full min-w-[540px] max-w-[794px] aspect-[210/297] shadow-xl ring-1 ring-slate-300 print:shadow-none print:m-0 print:p-0 print:border-none print:block font-sans"
       data-testid={id}
     >
       {branded && (
-        <img src={watermarkUrl} alt="" aria-hidden="true" className="pointer-events-none absolute left-1/2 top-[38%] w-[70%] -translate-x-1/2 select-none" />
+        <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+          <img src={watermarkUrl} alt="" className="absolute left-1/2 top-[38%] w-[70%] -translate-x-1/2 select-none opacity-90" />
+        </div>
       )}
       
-      <div className="relative p-6 sm:p-10 print:p-0 mx-auto box-border flex flex-col h-full">
+      <div className="relative p-6 sm:p-8 print:p-0 mx-auto box-border flex flex-col h-full">
         
         {/* Header Section */}
         <div className="mb-5 text-center">
           {branded && <img src={logoUrl} alt="AM logo" className="mx-auto h-16 sm:h-20 w-auto mb-1" />}
-          <h1 className={`font-serif font-extrabold uppercase text-primary leading-none ${branded ? 'text-2xl sm:text-4xl tracking-wide' : 'text-2xl sm:text-3xl text-left'}`} data-testid="text-owner-name">
+          <h1 className={`font-serif font-extrabold uppercase text-primary leading-tight break-words ${branded ? 'text-2xl sm:text-3xl tracking-wide' : 'text-2xl sm:text-3xl text-left'}`} data-testid="text-owner-name">
             {invoice.ownerName || 'OWNER NAME'}
           </h1>
           {branded && (
@@ -44,10 +46,10 @@ export function InvoicePreview({
         </div>
 
         <div className="flex flex-col sm:flex-row justify-between items-start mb-5 gap-4">
-          <p className="text-sm text-slate-600 whitespace-pre-line leading-relaxed max-w-md text-left" data-testid="text-owner-address">
+          <p className="text-xs text-slate-600 whitespace-pre-line break-words leading-relaxed max-w-md text-left flex-1 min-w-0" data-testid="text-owner-address">
             {invoice.ownerAddress || 'Owner Address'}
           </p>
-          <div className="flex flex-col gap-1 text-sm w-full sm:w-auto">
+          <div className="flex flex-col gap-1 text-xs w-full sm:w-auto sm:min-w-[175px]">
             <div className="flex justify-between sm:justify-end gap-4">
               <span className="text-slate-400 font-bold tracking-widest text-[10px] uppercase mt-0.5">PAN</span>
               <span className="font-mono font-bold text-slate-900">{invoice.pan || '—'}</span>
@@ -68,24 +70,27 @@ export function InvoicePreview({
         </div>
 
         {/* Title */}
-        <div className="flex items-center gap-4 mb-8">
+        <div className="flex items-center gap-4 mb-2">
           <div className="flex-1 h-px bg-slate-200 print:bg-slate-300"></div>
           <h2 className="text-xl sm:text-2xl font-serif font-bold text-primary tracking-widest uppercase px-2 text-center">Vehicle Bill</h2>
           <div className="flex-1 h-px bg-slate-200 print:bg-slate-300"></div>
         </div>
+        <p className="text-center text-[10px] font-semibold uppercase tracking-[0.18em] text-[#8a6a17] mb-5">
+          Statement for {invoice.month || 'the billing period'}
+        </p>
 
         {/* Bill To & Subject */}
-        <div className="bg-slate-50 border border-slate-200 rounded-lg p-5 mb-8 flex flex-col sm:flex-row justify-between gap-6 print:bg-slate-50 print:border-slate-200 print:break-inside-avoid">
+        <div className="bg-slate-50/90 border border-slate-200 border-l-[3px] border-l-[#b08926] rounded-lg p-4 mb-5 flex flex-col sm:flex-row justify-between gap-4 print:bg-slate-50 print:border-slate-200 print:break-inside-avoid">
           <div className="flex-1">
-            <h3 className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5">Bill To</h3>
-            <p className="font-bold text-slate-900 whitespace-pre-line leading-relaxed text-sm" data-testid="text-recipient">
+            <h3 className="text-[10px] font-bold text-[#8a6a17] uppercase tracking-widest mb-1.5">Bill To</h3>
+            <p className="font-bold text-slate-900 whitespace-pre-line break-words leading-relaxed text-xs" data-testid="text-recipient">
               {invoice.recipient || 'Recipient Details'}
             </p>
           </div>
           <div className="w-px bg-slate-200 hidden sm:block"></div>
           <div className="flex-1">
-            <h3 className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5">Subject</h3>
-            <p className="text-sm text-slate-700 leading-relaxed font-medium text-justify">
+            <h3 className="text-[10px] font-bold text-[#8a6a17] uppercase tracking-widest mb-1.5">Subject</h3>
+            <p className="text-xs text-slate-700 leading-relaxed font-medium">
               Sir, I am submitting the hiring charges bill of my vehicle for the month of <span className="font-bold text-slate-900 uppercase mx-1">{invoice.month || '________'}</span> which is given below.
             </p>
           </div>
@@ -189,7 +194,7 @@ function TableRow({
   sl: string; part: string; val?: string; testId?: string; isTotal?: boolean;
 }) {
   return (
-    <tr className={`hover:bg-slate-50 transition-colors ${isTotal ? 'bg-[#fcf8eb] print:bg-[#fcf8eb]' : ''}`}>
+    <tr className={`hover:bg-slate-50 transition-colors ${isTotal ? 'bg-[#fcf8eb] print:bg-[#fcf8eb]' : 'even:bg-slate-50/60'}`}>
       <td className="py-1.5 px-2 text-slate-400 font-mono text-[11px] sm:text-xs">{sl}</td>
       <td className={`py-1.5 px-2 text-[11px] sm:text-xs uppercase tracking-wide ${isTotal ? 'font-bold text-primary' : 'font-medium text-slate-700'}`}>
         {part}

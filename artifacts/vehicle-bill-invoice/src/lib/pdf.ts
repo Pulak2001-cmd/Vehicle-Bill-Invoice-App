@@ -131,8 +131,12 @@ export async function generatePDF(
   pdf.setFont('times', 'bold');
   pdf.setFontSize(15);
   pdf.text('VEHICLE BILL', pageWidth / 2, titleY, { align: 'center' });
+  pdf.setTextColor(...gold);
+  pdf.setFont('helvetica', 'bold');
+  pdf.setFontSize(7);
+  pdf.text(`STATEMENT FOR ${valueOrDash(invoice.month).toUpperCase()}`, pageWidth / 2, titleY + 4, { align: 'center' });
 
-  const blockY = titleY + 6;
+  const blockY = titleY + 9;
   const halfWidth = (contentWidth - 10) / 2;
   const recipientLines = pdf
     .splitTextToSize(valueOrDash(invoice.recipient), halfWidth - 10)
@@ -148,7 +152,10 @@ export async function generatePDF(
   pdf.setFillColor(...slate50);
   pdf.setDrawColor(...slate200);
   pdf.roundedRect(margin, blockY, contentWidth, blockH, 2, 2, 'FD');
-  pdf.setTextColor(...slate400);
+  pdf.setDrawColor(...gold);
+  pdf.setLineWidth(0.7);
+  pdf.line(margin, blockY + 2, margin, blockY + blockH - 2);
+  pdf.setTextColor(...gold);
   pdf.setFont('helvetica', 'bold');
   pdf.setFontSize(7);
   pdf.text('BILL TO', margin + 5, blockY + 6);
@@ -157,7 +164,7 @@ export async function generatePDF(
   pdf.text(recipientLines, margin + 5, blockY + 11);
   pdf.setDrawColor(...slate200);
   pdf.line(margin + halfWidth + 5, blockY + 4, margin + halfWidth + 5, blockY + blockH - 4);
-  pdf.setTextColor(...slate400);
+  pdf.setTextColor(...gold);
   pdf.setFontSize(7);
   pdf.text('SUBJECT', margin + halfWidth + 10, blockY + 6);
   pdf.setTextColor(...slate700);
@@ -331,9 +338,12 @@ export async function generatePDF(
   pdf.setFontSize(6.5);
   pdf.text('SIGNATURE OF OWNER', pageWidth - margin - 25, footerY + 25, { align: 'center' });
 
+  pdf.setDrawColor(...primary);
+  pdf.setLineWidth(0.6);
+  pdf.line(margin, 283, rightX, 283);
   pdf.setDrawColor(...gold);
   pdf.setLineWidth(0.3);
-  pdf.line(margin, 284, rightX, 284);
+  pdf.line(margin, 284.2, rightX, 284.2);
 
   pdf.save(`${filename}.pdf`);
 }

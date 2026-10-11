@@ -110,14 +110,45 @@
 }
 
 @layer utilities {
+  .invoice-preview-region {
+    scrollbar-width: auto;
+    scrollbar-color: #8b99b4 #e2e8f0;
+    scrollbar-gutter: stable;
+  }
+  .invoice-preview-region::-webkit-scrollbar { width: 10px; height: 10px; }
+  .invoice-preview-region::-webkit-scrollbar-track { background: #e2e8f0; }
+  .invoice-preview-region::-webkit-scrollbar-thumb {
+    background: #8b99b4;
+    border: 2px solid #e2e8f0;
+    border-radius: 8px;
+  }
   @media print {
     @page {
       size: A4 portrait;
       margin: 15mm;
     }
     
-    .invoice-sheet {
+    .invoice-preview-region {
+      max-height: none !important;
+      height: auto !important;
+      overflow: visible !important;
+      position: static !important;
+      padding: 0 !important;
+      border: 0 !important;
+      background: transparent !important;
+    }
+
+    .invoice-preview-fit {
       width: 100% !important;
+      zoom: 1 !important;
+    }
+
+    .invoice-sheet {
+      min-width: 0 !important;
+      /* Scale the readable screen typography to print sizes without
+         shrinking the document's physical A4 content width. */
+      zoom: 0.8;
+      width: 125% !important;
       max-width: none !important;
       min-height: 0 !important;
       aspect-ratio: auto !important;
