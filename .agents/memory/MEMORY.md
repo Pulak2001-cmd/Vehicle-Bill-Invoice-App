@@ -1,1 +1,2 @@
 - [Invoice letterhead scope](invoice-letterhead-scope.md) — fixed supplied artwork is distinct from reusable logo upload; editable details take precedence over image text.
+- [Invoice preview sizing](invoice-preview-sizing.md) — screen paper may grow with content; bank details and signature must remain inside its background.

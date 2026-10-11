@@ -19,7 +19,7 @@ export function InvoicePreview({
   return (
     <article 
       id={id}
-      className="bg-white mx-auto relative text-slate-900 invoice-sheet w-full min-w-[540px] max-w-[794px] aspect-[210/297] shadow-xl ring-1 ring-slate-300 print:shadow-none print:m-0 print:p-0 print:border-none print:block font-sans"
+      className="bg-white mx-auto relative text-slate-900 invoice-sheet w-full min-w-[540px] max-w-[794px] shadow-xl ring-1 ring-slate-300 print:shadow-none print:m-0 print:p-0 print:border-none print:block font-sans"
       data-testid={id}
     >
       {branded && (
@@ -28,7 +28,7 @@ export function InvoicePreview({
         </div>
       )}
       
-      <div className="relative p-6 sm:p-8 print:p-0 mx-auto box-border flex flex-col h-full">
+      <div className="relative p-6 sm:p-8 print:p-0 mx-auto box-border flex flex-col">
         
         {/* Header Section */}
         <div className="mb-5 text-center">
