@@ -58,10 +58,12 @@ export function InvoicePreview({
               <span className="text-slate-400 font-bold tracking-widest text-[10px] uppercase mt-0.5">MOB</span>
               <span className="font-mono font-bold text-slate-900">{invoice.mobile || '—'}</span>
             </div>
-            <div className="flex justify-between sm:justify-end gap-4 mt-1">
-              <span className="text-slate-400 font-bold tracking-widest text-[10px] uppercase mt-0.5">REF</span>
-              <span className="font-mono font-bold text-slate-900" data-testid="text-reference">{invoice.reference || '—'}</span>
-            </div>
+            {invoice.reference?.trim() && (
+              <div className="flex justify-between sm:justify-end gap-4 mt-1">
+                <span className="text-slate-400 font-bold tracking-widest text-[10px] uppercase mt-0.5">REF</span>
+                <span className="font-mono font-bold text-slate-900" data-testid="text-reference">{invoice.reference.trim()}</span>
+              </div>
+            )}
             <div className="flex justify-between sm:justify-end gap-4">
               <span className="text-slate-400 font-bold tracking-widest text-[10px] uppercase mt-0.5">DATE</span>
               <span className="font-mono font-bold text-slate-900" data-testid="text-date">{invoice.date || '—'}</span>

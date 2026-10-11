@@ -119,10 +119,12 @@ export async function generatePDF(
   };
   drawMeta('PAN', valueOrDash(invoice.pan), infoTop);
   drawMeta('MOB', valueOrDash(invoice.mobile), infoTop + 4.5);
-  drawMeta('REF', valueOrDash(invoice.reference), infoTop + 9.5);
-  drawMeta('DATE', valueOrDash(invoice.date), infoTop + 14);
+  const reference = invoice.reference?.trim();
+  if (reference) drawMeta('REF', reference, infoTop + 9.5);
+  const dateY = infoTop + (reference ? 14 : 9.5);
+  drawMeta('DATE', valueOrDash(invoice.date), dateY);
 
-  const titleY = Math.max(infoTop + 14, infoTop + (ownerAddress.length - 1) * 4) + 10;
+  const titleY = Math.max(dateY, infoTop + (ownerAddress.length - 1) * 4) + 10;
   pdf.setDrawColor(...slate200);
   pdf.setLineWidth(0.3);
   pdf.line(margin, titleY - 1.5, pageWidth / 2 - 22, titleY - 1.5);
