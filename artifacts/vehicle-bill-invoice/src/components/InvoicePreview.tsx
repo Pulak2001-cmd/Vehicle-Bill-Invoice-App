@@ -36,11 +36,6 @@ export function InvoicePreview({
           <h1 className={`font-serif font-extrabold uppercase text-primary leading-tight break-words ${branded ? 'text-2xl sm:text-3xl tracking-wide' : 'text-2xl sm:text-3xl text-left'}`} data-testid="text-owner-name">
             {invoice.ownerName || 'OWNER NAME'}
           </h1>
-          {branded && (
-            <p className="mt-2 text-[9px] sm:text-[11px] font-bold tracking-[0.25em] uppercase" style={{ color: '#b08926' }}>
-              Govt Contractor | General Order Supplier
-            </p>
-          )}
           <div className="mt-3 h-[3px] bg-primary" />
           <div className="mt-[2px] h-px" style={{ backgroundColor: '#b08926' }} />
         </div>
