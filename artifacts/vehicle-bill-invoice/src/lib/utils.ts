@@ -64,4 +64,5 @@ export const blankInvoice: InvoiceInput = {
   accountNumber: '',
   ifsc: '',
   bankName: '',
+  includeSignature: false,
 };

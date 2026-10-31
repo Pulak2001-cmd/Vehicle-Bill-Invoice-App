@@ -164,6 +164,10 @@ components:
           type: string
         bankName:
           type: string
+        includeSignature:
+          type: boolean
+          default: false
+          description: Include the supplied signature image for the matching invoice owner.
       required:
         - ownerName
         - ownerAddress

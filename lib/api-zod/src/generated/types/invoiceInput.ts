@@ -30,4 +30,6 @@ export interface InvoiceInput {
   accountNumber: string;
   ifsc: string;
   bankName: string;
+  /** Include the supplied signature image for the matching invoice owner. */
+  includeSignature?: boolean;
 }

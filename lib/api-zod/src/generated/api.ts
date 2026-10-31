@@ -20,6 +20,8 @@ export const HealthCheckResponse = zod.object({
 /**
  * @summary List saved invoices
  */
+export const listInvoicesResponseOneIncludeSignatureDefault = false;
+
 export const ListInvoicesResponseItem = zod.object({
   "ownerName": zod.string(),
   "ownerAddress": zod.string(),
@@ -43,7 +45,8 @@ export const ListInvoicesResponseItem = zod.object({
   "accountHolderName": zod.string(),
   "accountNumber": zod.string(),
   "ifsc": zod.string(),
-  "bankName": zod.string()
+  "bankName": zod.string(),
+  "includeSignature": zod.boolean().default(listInvoicesResponseOneIncludeSignatureDefault).describe('Include the supplied signature image for the matching invoice owner.')
 }).and(zod.object({
   "id": zod.number().int(),
   "createdAt": zod.coerce.date(),
@@ -55,6 +58,8 @@ export const ListInvoicesResponse = zod.array(ListInvoicesResponseItem)
 /**
  * @summary Save an invoice
  */
+export const createInvoiceBodyIncludeSignatureDefault = false;
+
 export const CreateInvoiceBody = zod.object({
   "ownerName": zod.string(),
   "ownerAddress": zod.string(),
@@ -78,8 +83,11 @@ export const CreateInvoiceBody = zod.object({
   "accountHolderName": zod.string(),
   "accountNumber": zod.string(),
   "ifsc": zod.string(),
-  "bankName": zod.string()
+  "bankName": zod.string(),
+  "includeSignature": zod.boolean().default(createInvoiceBodyIncludeSignatureDefault).describe('Include the supplied signature image for the matching invoice owner.')
 })
+
+export const createInvoiceResponseOneIncludeSignatureDefault = false;
 
 export const CreateInvoiceResponse = zod.object({
   "ownerName": zod.string(),
@@ -104,7 +112,8 @@ export const CreateInvoiceResponse = zod.object({
   "accountHolderName": zod.string(),
   "accountNumber": zod.string(),
   "ifsc": zod.string(),
-  "bankName": zod.string()
+  "bankName": zod.string(),
+  "includeSignature": zod.boolean().default(createInvoiceResponseOneIncludeSignatureDefault).describe('Include the supplied signature image for the matching invoice owner.')
 }).and(zod.object({
   "id": zod.number().int(),
   "createdAt": zod.coerce.date(),
@@ -118,6 +127,8 @@ export const CreateInvoiceResponse = zod.object({
 export const UpdateInvoiceParams = zod.object({
   "id": zod.coerce.number().int()
 })
+
+export const updateInvoiceBodyIncludeSignatureDefault = false;
 
 export const UpdateInvoiceBody = zod.object({
   "ownerName": zod.string(),
@@ -142,8 +153,11 @@ export const UpdateInvoiceBody = zod.object({
   "accountHolderName": zod.string(),
   "accountNumber": zod.string(),
   "ifsc": zod.string(),
-  "bankName": zod.string()
+  "bankName": zod.string(),
+  "includeSignature": zod.boolean().default(updateInvoiceBodyIncludeSignatureDefault).describe('Include the supplied signature image for the matching invoice owner.')
 })
+
+export const updateInvoiceResponseOneIncludeSignatureDefault = false;
 
 export const UpdateInvoiceResponse = zod.object({
   "ownerName": zod.string(),
@@ -168,7 +182,8 @@ export const UpdateInvoiceResponse = zod.object({
   "accountHolderName": zod.string(),
   "accountNumber": zod.string(),
   "ifsc": zod.string(),
-  "bankName": zod.string()
+  "bankName": zod.string(),
+  "includeSignature": zod.boolean().default(updateInvoiceResponseOneIncludeSignatureDefault).describe('Include the supplied signature image for the matching invoice owner.')
 }).and(zod.object({
   "id": zod.number().int(),
   "createdAt": zod.coerce.date(),

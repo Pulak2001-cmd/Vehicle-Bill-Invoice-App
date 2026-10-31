@@ -266,6 +266,31 @@ export default function Home() {
               </div>
             </div>
 
+            {/^arindam\s+mondal$/i.test(invoice.ownerName?.trim() ?? '') && (
+              <div className="rounded-lg border border-[#e6d49b] bg-[#fcfaf4] p-4">
+                <label className="flex items-start gap-3 cursor-pointer" htmlFor="include-signature">
+                  <input
+                    id="include-signature"
+                    type="checkbox"
+                    checked={invoice.includeSignature === true}
+                    onChange={(event) => {
+                      setInvoice((prev) => ({ ...prev, includeSignature: event.target.checked }));
+                      setFeedback("");
+                    }}
+                    className="mt-1 h-4 w-4 shrink-0 accent-primary"
+                    aria-describedby="signature-option-help"
+                    data-testid="checkbox-include-signature"
+                  />
+                  <span>
+                    <span className="block text-sm font-semibold text-primary">Include signature</span>
+                    <span id="signature-option-help" className="block text-xs text-slate-600 mt-1 leading-relaxed">
+                      Add the supplied signature to this invoice. Leave unchecked for a blank space to sign by hand.
+                    </span>
+                  </span>
+                </label>
+              </div>
+            )}
+
             {/* Calculation Strip */}
             <div className="bg-slate-900 rounded-lg overflow-hidden flex flex-wrap shadow-inner" aria-label="Live calculations">
               <div className="flex-1 min-w-[120px] p-4 sm:p-5 border-r border-slate-800">

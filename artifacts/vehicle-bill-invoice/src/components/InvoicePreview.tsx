@@ -161,7 +161,7 @@ export function InvoicePreview({
           <div className="w-full sm:w-64 text-center">
             <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Thanking You</p>
             <div className="h-16 flex items-center justify-center">
-              {branded && (
+              {branded && invoice.includeSignature === true && (
                 <img
                   src={signatureUrl}
                   alt="Arindam Mondal's signature"

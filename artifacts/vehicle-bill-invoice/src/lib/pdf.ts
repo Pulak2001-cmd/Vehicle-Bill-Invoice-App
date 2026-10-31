@@ -432,7 +432,7 @@ export async function generatePDF(
     align: "center",
   });
 
-  if (branded) {
+  if (branded && invoice.includeSignature === true) {
     const signature = await toDataUrl(signatureUrl);
     const signatureWidth = 26;
     pdf.addImage(
