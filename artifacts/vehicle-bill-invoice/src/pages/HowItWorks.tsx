@@ -6,7 +6,7 @@ export default function HowItWorks() {
     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10 print:hidden pb-24">
       <div className="mb-12">
         <h1 className="text-3xl sm:text-4xl font-bold font-serif text-slate-900 tracking-tight mb-4">
-          How to use VehicleBill
+          How to use Billora
         </h1>
         <p className="text-slate-600 text-lg max-w-2xl">
           A dependable way to generate, save, and download your monthly vehicle hiring claims. 
