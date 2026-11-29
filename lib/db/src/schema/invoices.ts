@@ -23,6 +23,7 @@ export const invoicesTable = pgTable("vehicle_invoices", {
   fuelRate: text("fuel_rate").notNull(),
   engineOilConsumed: text("engine_oil_consumed").notNull(),
   engineOilRate: text("engine_oil_rate").notNull(),
+  bs6DefRate: text("bs6_def_rate").notNull().default(""),
   accountHolderName: text("account_holder_name").notNull().default(""),
   accountNumber: text("account_number").notNull().default(""),
   ifsc: text("ifsc").notNull().default(""),

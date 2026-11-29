@@ -156,6 +156,8 @@ components:
           type: string
         engineOilRate:
           type: string
+        bs6DefRate:
+          type: string
         accountHolderName:
           type: string
         accountNumber:

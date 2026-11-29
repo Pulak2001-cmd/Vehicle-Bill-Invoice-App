@@ -27,8 +27,10 @@ export function calculateInvoice(invoice: Partial<InvoiceInput>) {
     
   const fuelPrice = fuelConsumed * numberValue(invoice.fuelRate);
   const oilAmount = numberValue(invoice.engineOilConsumed) * numberValue(invoice.engineOilRate);
+  const bs6DefConsumed = numberValue(invoice.totalKm) / 500;
+  const bs6DefAmount = bs6DefConsumed * numberValue(invoice.bs6DefRate);
   
-  const net = hiringAmount + overTimeAmount + fuelPrice + oilAmount;
+  const net = hiringAmount + overTimeAmount + fuelPrice + oilAmount + bs6DefAmount;
 
   return {
     hiringAmount,
@@ -36,6 +38,8 @@ export function calculateInvoice(invoice: Partial<InvoiceInput>) {
     fuelConsumed,
     fuelPrice,
     oilAmount,
+    bs6DefConsumed,
+    bs6DefAmount,
     net,
   };
 }
@@ -60,6 +64,7 @@ export const blankInvoice: InvoiceInput = {
   fuelRate: '',
   engineOilConsumed: '',
   engineOilRate: '',
+  bs6DefRate: '200',
   accountHolderName: '',
   accountNumber: '',
   ifsc: '',

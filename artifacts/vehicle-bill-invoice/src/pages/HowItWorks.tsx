@@ -49,10 +49,11 @@ export default function HowItWorks() {
                   <div className="flex gap-3">
                     <CheckCircle className="text-emerald-500 shrink-0" size={18} />
                     <p className="text-sm text-slate-600"><strong>Engine Oil:</strong> You enter the quantity directly, and we multiply it by the rate.</p>
+                    <p className="text-sm text-slate-600"><strong>BS6 engine oil (DEF):</strong> Quantity is calculated as total distance ÷ 500 km and multiplied by the rate (default Rs 200/L).</p>
                   </div>
                   <div className="flex gap-3">
                     <CheckCircle className="text-emerald-500 shrink-0" size={18} />
-                    <p className="text-sm text-slate-600"><strong>Net Amount:</strong> The sum of Hiring Charge, Overtime, Fuel, and Engine Oil.</p>
+                    <p className="text-sm text-slate-600"><strong>Net Amount:</strong> The sum of Hiring Charge, Overtime, Fuel, Engine Oil, and BS6 DEF.</p>
                   </div>
                 </div>
               </div>

@@ -119,6 +119,9 @@ export function InvoicePreview({
               <TableRow sl="13" part="Price of consumed fuel" val={calculations.fuelPrice ? money(calculations.fuelPrice) : undefined} testId="text-fuel-price" isTotal />
               <TableRow sl="14" part="Total engine oil consumed" val={invoice.engineOilConsumed ? `${numberValue(invoice.engineOilConsumed).toFixed(2)} LTR` : undefined} testId="text-engine-oil" />
               <TableRow sl="15" part="Total amount of engine oil" val={calculations.oilAmount ? money(calculations.oilAmount) : undefined} testId="text-engine-oil-amount" isTotal />
+              <TableRow sl="16" part="BS6 engine oil (DEF) consumed" val={`${calculations.bs6DefConsumed.toFixed(2)} LTR`} testId="text-bs6-def-consumed-invoice" />
+              <TableRow sl="17" part="BS6 engine oil (DEF) rate (Rs/LTR)" val={invoice.bs6DefRate ? money(numberValue(invoice.bs6DefRate)) : undefined} testId="text-bs6-def-rate" />
+              <TableRow sl="18" part="BS6 engine oil (DEF) amount" val={money(calculations.bs6DefAmount)} testId="text-bs6-def-amount" isTotal />
             </tbody>
           </table>
           

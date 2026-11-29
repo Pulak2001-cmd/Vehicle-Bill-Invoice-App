@@ -326,6 +326,25 @@ export async function generatePDF(
       bold: true,
       isTotal: true,
     },
+    {
+      sl: "16",
+      part: "BS6 engine oil (DEF) consumed",
+      val: `${calculations.bs6DefConsumed.toFixed(2)} LTR`,
+    },
+    {
+      sl: "17",
+      part: "BS6 engine oil (DEF) rate (Rs/LTR)",
+      val: invoice.bs6DefRate
+        ? formatMoney(numberValue(invoice.bs6DefRate))
+        : "—",
+    },
+    {
+      sl: "18",
+      part: "BS6 engine oil (DEF) amount",
+      val: formatMoney(calculations.bs6DefAmount),
+      bold: true,
+      isTotal: true,
+    },
   ];
 
   const rowHeight = 6;

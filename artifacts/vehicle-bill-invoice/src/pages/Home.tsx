@@ -29,6 +29,9 @@ export default function Home() {
       if (draft) {
         const parsed = JSON.parse(draft);
         if (!parsed.id) {
+          if (!Object.prototype.hasOwnProperty.call(parsed, "bs6DefRate")) {
+            parsed.bs6DefRate = blankInvoice.bs6DefRate;
+          }
           // Update only previous template defaults, never saved bills or custom values.
           if (parsed.ownerName?.trim().toUpperCase() === "SURAJIT GUHA") {
             parsed.ownerName = blankInvoice.ownerName;
@@ -248,6 +251,14 @@ export default function Home() {
                 <Field label="Fuel rate (Rs / L)" name="fuelRate" value={invoice.fuelRate || ''} onChange={updateField} type="number" placeholder="0.00" />
                 <Field label="Engine oil (L)" name="engineOilConsumed" value={invoice.engineOilConsumed || ''} onChange={updateField} type="number" placeholder="0.00" helper="Total run ÷ 500" />
                 <Field label="Engine oil rate (Rs / L)" name="engineOilRate" value={invoice.engineOilRate || ''} onChange={updateField} type="number" placeholder="0.00" />
+                <Field label="BS6 engine oil (DEF) rate (Rs / L)" name="bs6DefRate" value={invoice.bs6DefRate || ''} onChange={updateField} type="number" placeholder="200" helper="Default rate: Rs 200 per litre" />
+                <div className="flex flex-col gap-1.5">
+                  <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">BS6 DEF consumed</span>
+                  <div className="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-md text-sm font-medium text-slate-700" data-testid="text-bs6-def-consumed">
+                    {calculations.bs6DefConsumed.toFixed(2)} L
+                  </div>
+                  <span className="text-[11px] text-slate-400 mt-0.5">Automatically calculated: total run ÷ 500 km</span>
+                </div>
               </div>
             </div>
             
