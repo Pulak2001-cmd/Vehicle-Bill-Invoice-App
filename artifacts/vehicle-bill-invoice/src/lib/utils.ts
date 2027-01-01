@@ -51,7 +51,7 @@ export const blankInvoice: InvoiceInput = {
   mobile: '9748408651',
   reference: '',
   date: '',
-  recipient: 'THE JOINT SECRETARY\nCHIEF MINISTER’S OFFICE\nESTABLISHMENT CELL,\nNABANNA, HOWRAH-711102.',
+  recipient: 'THE JOINT SECRETARY\nCHIEF MINISTER’S OFFICE\nESTABLISHMENT CELL,\nSEVA BHAWAN, HOWRAH-711102.',
   vehicleNo: 'WB 39H-8864',
   vehicleOwner: 'Arindam Mondal',
   month: 'JULY 2026',
