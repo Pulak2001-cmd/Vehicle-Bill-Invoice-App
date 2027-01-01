@@ -10,6 +10,7 @@ export function Field({
   placeholder,
   full = false,
   helper,
+  suggestions,
 }: {
   label: string;
   name: keyof InvoiceInput;
@@ -19,6 +20,7 @@ export function Field({
   placeholder?: string;
   full?: boolean;
   helper?: string;
+  suggestions?: string[];
 }) {
   return (
     <div className={cn("flex flex-col gap-1.5", full && "col-span-full")}>
@@ -39,11 +41,18 @@ export function Field({
           id={`field-${name}`}
           data-testid={`input-${name}`}
           type={type}
+          list={suggestions && `suggestions-${name}`}
+          autoComplete={suggestions && 'off'}
           value={value}
           placeholder={placeholder}
           onChange={(event) => onChange(name, event.target.value)}
           className="w-full px-3 py-2.5 bg-white border border-slate-200 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm placeholder:text-slate-400 transition-shadow"
         />
+      )}
+      {suggestions && (
+        <datalist id={`suggestions-${name}`}>
+          {suggestions.map((suggestion) => <option key={suggestion} value={suggestion} />)}
+        </datalist>
       )}
       {helper && <span className="text-[11px] text-slate-400 mt-0.5">{helper}</span>}
     </div>
