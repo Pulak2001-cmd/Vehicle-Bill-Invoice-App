@@ -5,6 +5,7 @@ import {
   InvoiceInput, 
   useCreateInvoice, 
   useUpdateInvoice,
+  useListInvoices,
   getListInvoicesQueryKey 
 } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
@@ -20,6 +21,8 @@ export default function Home() {
   
   const createInvoice = useCreateInvoice();
   const updateInvoiceMutation = useUpdateInvoice();
+  const { data: savedInvoices = [] } = useListInvoices();
+  const vehicleNumbers = [...new Set(savedInvoices.map((saved) => saved.vehicleNo.trim()).filter(Boolean))].sort();
   
   const pdfRef = useRef<PdfGeneratorHandle>(null);
 
@@ -228,7 +231,7 @@ export default function Home() {
                 <div className="flex-1 h-px bg-slate-100" />
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-5 gap-y-6">
-                <Field label="Vehicle no." name="vehicleNo" value={invoice.vehicleNo || ''} onChange={updateField} />
+                <Field label="Vehicle no." name="vehicleNo" value={invoice.vehicleNo || ''} onChange={updateField} suggestions={vehicleNumbers} />
                 <Field label="Vehicle owner" name="vehicleOwner" value={invoice.vehicleOwner || ''} onChange={updateField} />
                 <Field label="Monthly period" name="month" value={invoice.month || ''} onChange={updateField} full placeholder="For example, JULY 2026" />
               </div>
